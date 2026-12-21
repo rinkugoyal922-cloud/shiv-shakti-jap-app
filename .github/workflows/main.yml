@@ -61,7 +61,7 @@ jobs:
             convert "$ICON" -resize "${size}x${size}" "android/app/src/main/res/$folder/ic_launcher_foreground.png"
           done
           find android/app/src/main/res -name "splash.png" | while read f; do
-            convert -size 1080x1920 xc:"#3B0B0B" "$ICON" -resize 512x512 -gravity center -composite "$f"
+            convert -size 1080x1920 xc:#3B0B0B "$ICON" -resize 512x512 -gravity center -composite "$f"
           done
           STYLES="android/app/src/main/res/values/styles.xml"
           if [ -f "$STYLES" ]; then
@@ -71,7 +71,7 @@ jobs:
       - name: Add AdMob App ID to AndroidManifest.xml
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-5670287570976823~6109863648"/>\n    </application>|g' "$MANIFEST"
+          sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>\n    </application>|g' "$MANIFEST"
 
       - name: Build Debug APK
         run: |
@@ -79,7 +79,6 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      
       - name: Decode Keystore from Secret
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -87,19 +86,19 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/shivshakti-release.jks
 
       - name: Build Signed Release AAB
-     env:
-       KEYSTORE_PASSWORD: "ShivShakti@26101976"
-       KEY_ALIAS: "shivshakti-key"
-       KEY_PASSWORD: "ShivShakti@26101976"
-     run: |
-       cd android
-       ./gradlew bundleRelease \
-         -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/shivshakti-release.jks" \
-         -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-         -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-         -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+        env:
+          KEYSTORE_PASSWORD: "ShivShakti@26101976"
+          KEY_ALIAS: "shivshakti-key"
+          KEY_PASSWORD: "ShivShakti@26101976"
+        run: |
+          cd android
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/shivshakti-release.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
-          - name: Upload to GitHub Releases
+      - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0-build-${{ github.run_number }}
