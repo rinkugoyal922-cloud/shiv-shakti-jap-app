@@ -76,10 +76,37 @@ export function warmUpSpeechSynthesis(
   fromUserGesture = false
 ): void {
   if (isCapacitorNative()) {
-    // Bind native Android/iOS TTS service early so 108-bead announcement speaks immediately
-    if (!mountPrimerAttempted) {
-      mountPrimerAttempted = true;
-      TextToSpeech.isLanguageSupported({ lang: 'hi-IN' }).catch(() => {});
+    // Warm up native Android/iOS TTS engine via getSupportedLanguages() on app open
+    // and on first user tap (plus refresh if idle > 2 min) so bead 108 speaks immediately.
+    const now = Date.now();
+    const shouldWarm = fromUserGesture
+      ? !userGesturePrimed || now - lastPrimerAt >= TTS_REWARM_INTERVAL_MS
+      : !mountPrimerAttempted;
+
+    if (shouldWarm) {
+      if (fromUserGesture) {
+        userGesturePrimed = true;
+      } else {
+        mountPrimerAttempted = true;
+      }
+      lastPrimerAt = now;
+      TextToSpeech.getSupportedLanguages()
+        .then(() => {
+          lastPrimerAt = Date.now();
+        })
+        .catch(() => {});
+      if (withSilentPrimer && fromUserGesture) {
+        // Gentle zero-volume flush primer inside user gesture to wake Android TTS audio pipeline
+        TextToSpeech.speak({
+          text: 'ॐ',
+          lang: 'hi-IN',
+          rate: 2.0,
+          pitch: 1.0,
+          volume: 0,
+          category: 'ambient',
+          queueStrategy: QueueStrategy.Flush,
+        }).catch(() => {});
+      }
     }
     return;
   }
@@ -369,7 +396,7 @@ const HINDI_MALA_WORDS: Record<number, string> = {
 
 export function formatHindiMalaAnnouncement(malasCount: number): string {
   const numWord = HINDI_MALA_WORDS[malasCount] || String(malasCount);
-  return `${numWord} माला पूरी हुई`;
+  return `${numWord} माला पूरी हो गई है`;
 }
 
 /**
@@ -461,6 +488,8 @@ export async function speakMalaCompletionVoice(
 
   if (isCapacitorNative()) {
     try {
+      // Cancel any pending native speech so there is zero queue buildup or hang
+      await TextToSpeech.stop().catch(() => {});
       await TextToSpeech.speak({
         text: cleanText,
         lang: 'hi-IN',

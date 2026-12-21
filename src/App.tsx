@@ -352,6 +352,7 @@ export default function App() {
   const manualMicControllerRef = useRef<VoiceChantController | null>(null);
   const micControllerRef = useRef<VoiceChantController | null>(null);
   const statusTimerRef = useRef<number | null>(null);
+  const milestoneVoiceTimerRef = useRef<number | null>(null);
 
   const currentLang = state.settings.language;
   const t = useMemo(() => getTranslations(currentLang), [currentLang]);
@@ -888,16 +889,28 @@ export default function App() {
             completedMalaNow && malasNow >= 1
               ? `${formatHindiMalaAnnouncement(malasNow)}। आपका जाप लक्ष्य पूरा हो चुका है।`
               : 'आपका जाप लक्ष्य पूरा हो चुका है।';
-          void speakMalaCompletionVoice(announcement, snap.settings.voiceVolume);
+          const speakVol = snap.settings.voiceVolume;
+          if (milestoneVoiceTimerRef.current !== null) {
+            window.clearTimeout(milestoneVoiceTimerRef.current);
+          }
+          milestoneVoiceTimerRef.current = window.setTimeout(() => {
+            milestoneVoiceTimerRef.current = null;
+            void speakMalaCompletionVoice(announcement, speakVol);
+          }, 100);
         }
         triggerHaptic(snap.settings.vibrationEnabled, [100, 60, 140, 60, 220]);
       } else if (completedMalaNow) {
         if (anyAudioAllowed) {
           playTempleBell(snap.settings.voiceVolume);
-          void speakMalaCompletionVoice(
-            formatHindiMalaAnnouncement(malasNow),
-            snap.settings.voiceVolume
-          );
+          const announcement = formatHindiMalaAnnouncement(malasNow);
+          const speakVol = snap.settings.voiceVolume;
+          if (milestoneVoiceTimerRef.current !== null) {
+            window.clearTimeout(milestoneVoiceTimerRef.current);
+          }
+          milestoneVoiceTimerRef.current = window.setTimeout(() => {
+            milestoneVoiceTimerRef.current = null;
+            void speakMalaCompletionVoice(announcement, speakVol);
+          }, 100);
         }
         triggerHaptic(snap.settings.vibrationEnabled, [90, 60, 180]);
       } else {
