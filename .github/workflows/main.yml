@@ -31,8 +31,16 @@ jobs:
 
       - name: Install Capacitor & create Android project
         run: |
+          rm -f capacitor.config.ts capacitor.config.js
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.yogeshgoyal.shivshaktijap",
+            "appName": "Shiv Shakti Jap",
+            "webDir": "dist",
+            "bundledWebRuntime": false
+          }
+          EOF
           npm install --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Shiv Shakti Jap" "com.yogeshgoyal.shivshaktijap" --web-dir dist
           npx cap add android
           npx cap sync android
 
