@@ -30,6 +30,7 @@ jobs:
       - name: Install dependencies & build web app
         run: |
           npm install --legacy-peer-deps
+          npm install --legacy-peer-deps @capacitor-community/text-to-speech
           npm run build
 
       - name: Install Capacitor & create Android project
