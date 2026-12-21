@@ -75,8 +75,8 @@ import {
   isSpeechSynthesisSupported,
   isVoiceRecognitionSupported,
   MicChantStage,
+  speakMalaCompletionVoice,
   speakSingleMantra,
-  speakVoiceAnnouncement,
   startVoiceRecognitionSession,
   VoiceChantController,
   warmUpSpeechSynthesis,
@@ -888,13 +888,13 @@ export default function App() {
             completedMalaNow && malasNow >= 1
               ? `${formatHindiMalaAnnouncement(malasNow)}। आपका जाप लक्ष्य पूरा हो चुका है।`
               : 'आपका जाप लक्ष्य पूरा हो चुका है।';
-          speakVoiceAnnouncement(announcement, snap.settings.voiceVolume);
+          void speakMalaCompletionVoice(announcement, snap.settings.voiceVolume);
         }
         triggerHaptic(snap.settings.vibrationEnabled, [100, 60, 140, 60, 220]);
       } else if (completedMalaNow) {
         if (anyAudioAllowed) {
           playTempleBell(snap.settings.voiceVolume);
-          speakVoiceAnnouncement(
+          void speakMalaCompletionVoice(
             formatHindiMalaAnnouncement(malasNow),
             snap.settings.voiceVolume
           );

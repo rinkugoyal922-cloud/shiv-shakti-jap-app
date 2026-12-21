@@ -6,8 +6,19 @@
  * - Supports silence-gated, accurate full-mantra Hindi/English Voice Recognition with Pause & Resume
  */
 
+import { Capacitor } from '@capacitor/core';
+import { QueueStrategy, TextToSpeech } from '@capacitor-community/text-to-speech';
+
 export function isSpeechSynthesisSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
+}
+
+function isCapacitorNative(): boolean {
+  try {
+    return typeof window !== 'undefined' && Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
 }
 
 let cachedHindiVoice: SpeechSynthesisVoice | null = null;
@@ -64,6 +75,15 @@ export function warmUpSpeechSynthesis(
   withSilentPrimer = false,
   fromUserGesture = false
 ): void {
+  if (isCapacitorNative()) {
+    // Bind native Android/iOS TTS service early so 108-bead announcement speaks immediately
+    if (!mountPrimerAttempted) {
+      mountPrimerAttempted = true;
+      TextToSpeech.isLanguageSupported({ lang: 'hi-IN' }).catch(() => {});
+    }
+    return;
+  }
+
   if (!isSpeechSynthesisSupported()) return;
   const synth = window.speechSynthesis;
 
@@ -353,10 +373,9 @@ export function formatHindiMalaAnnouncement(malasCount: number): string {
 }
 
 /**
- * Speaks a clear, respectful Hindi voice milestone announcement
- * (e.g. "एक माला पूरी हुई" or "आपका जाप लक्ष्य पूरा हो चुका है").
+ * Internal web-browser fallback using window.speechSynthesis.
  */
-export function speakVoiceAnnouncement(
+function speakWithWebSpeechSynthesis(
   text: string,
   volume = 0.9,
   onFinished?: () => void
@@ -395,7 +414,7 @@ export function speakVoiceAnnouncement(
   }
 
   utterance.volume = Math.max(0.25, Math.min(1, volume));
-  utterance.rate = 0.92;
+  utterance.rate = 0.95;
   utterance.pitch = 0.98;
   utterance.onend = finishOnce;
   utterance.onerror = finishOnce;
@@ -420,6 +439,59 @@ export function speakVoiceAnnouncement(
 
   // Safety fallback in case browser doesn't fire onend
   window.setTimeout(finishOnce, 4500);
+}
+
+/**
+ * Speaks a Hindi mala/target completion announcement reliably on BOTH platforms:
+ * - Native Android/iOS Capacitor APK/AAB: uses @capacitor-community/text-to-speech
+ *   (lang: 'hi-IN', rate: 0.95, QueueStrategy.Flush) because WebView's
+ *   window.speechSynthesis is unreliable inside Android WebView.
+ * - Web browsers: falls back seamlessly to window.speechSynthesis.
+ */
+export async function speakMalaCompletionVoice(
+  text: string,
+  volume = 0.9,
+  onFinished?: () => void
+): Promise<void> {
+  const cleanText = text.trim();
+  if (!cleanText) {
+    onFinished?.();
+    return;
+  }
+
+  if (isCapacitorNative()) {
+    try {
+      await TextToSpeech.speak({
+        text: cleanText,
+        lang: 'hi-IN',
+        rate: 0.95,
+        pitch: 1.0,
+        volume: Math.max(0.25, Math.min(1, volume)),
+        category: 'ambient',
+        queueStrategy: QueueStrategy.Flush,
+      });
+      userGesturePrimed = true;
+      lastPrimerAt = Date.now();
+      onFinished?.();
+      return;
+    } catch (err) {
+      console.warn('Capacitor TextToSpeech failed, falling back to speechSynthesis:', err);
+    }
+  }
+
+  speakWithWebSpeechSynthesis(cleanText, volume, onFinished);
+}
+
+/**
+ * Speaks a clear, respectful Hindi voice milestone announcement
+ * (e.g. "एक माला पूरी हुई" or "आपका जाप लक्ष्य पूरा हो चुका है").
+ */
+export function speakVoiceAnnouncement(
+  text: string,
+  volume = 0.9,
+  onFinished?: () => void
+): void {
+  void speakMalaCompletionVoice(text, volume, onFinished);
 }
 
 /* =========================================================
