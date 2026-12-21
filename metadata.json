@@ -1,0 +1,6 @@
+{
+  "name": "शिव शक्ति जप (Shiv Shakti Jap) - सभी भक्तों के लिए",
+  "description": "भक्तिमय डिजिटल मंत्र जाप और 108 मनकों की माला एप्लिकेशन — रुद्राक्ष, तुलसी व मोती माला, शुद्ध हिंदी मंत्र उच्चारण, जाप लक्ष्य, इतिहास, आंकड़े और लीडरबोर्ड के साथ।",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
