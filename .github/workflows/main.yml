@@ -48,7 +48,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set Custom App Icon & Splash Screen from public/pwa-512x512.png
+      - name: Set Custom App Icon, Splash Screen & Fix White Screen
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           ICON="public/pwa-512x512.png"
@@ -63,6 +63,10 @@ jobs:
           find android/app/src/main/res -name "splash.png" | while read f; do
             convert -size 1080x1920 xc:"#3B0B0B" "$ICON" -resize 512x512 -gravity center -composite "$f"
           done
+          STYLES="android/app/src/main/res/values/styles.xml"
+          if [ -f "$STYLES" ]; then
+            sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n    </style>|g' "$STYLES"
+          fi
 
       - name: Add AdMob App ID to AndroidManifest.xml
         run: |
@@ -88,3 +92,4 @@ jobs:
           files: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
+
