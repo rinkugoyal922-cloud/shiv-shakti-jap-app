@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { PRESET_TARGETS } from '../data/defaults';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 interface TargetModalProps {
   isOpen: boolean;
   currentTarget: number;
+  warningMessage?: string | null;
   onConfirm: (newTarget: number) => void;
   onClose: () => void;
 }
@@ -13,19 +14,30 @@ interface TargetModalProps {
 export const TargetModal: React.FC<TargetModalProps> = ({
   isOpen,
   currentTarget,
+  warningMessage,
   onConfirm,
   onClose,
 }) => {
   const { t } = useLanguage();
-  const [selectedValue, setSelectedValue] = useState<string>(String(currentTarget));
+  const [selectedValue, setSelectedValue] = useState<string>(
+    currentTarget > 0 ? String(currentTarget) : ''
+  );
   const [error, setError] = useState('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
-      setSelectedValue(String(currentTarget));
+      setSelectedValue(currentTarget > 0 ? String(currentTarget) : '');
       setError('');
+      if (warningMessage) {
+        const id = window.setTimeout(() => {
+          inputRef.current?.focus();
+          inputRef.current?.select();
+        }, 80);
+        return () => window.clearTimeout(id);
+      }
     }
-  }, [isOpen, currentTarget]);
+  }, [isOpen, currentTarget, warningMessage]);
 
   if (!isOpen) return null;
 
@@ -33,7 +45,9 @@ export const TargetModal: React.FC<TargetModalProps> = ({
 
   const handleConfirm = () => {
     if (!Number.isFinite(parsedNumber) || parsedNumber < 1 || parsedNumber > 1000000) {
-      setError(t.invalidTargetError);
+      setError(warningMessage || t.invalidTargetError);
+      inputRef.current?.focus();
+      inputRef.current?.select();
       return;
     }
     onConfirm(parsedNumber);
@@ -67,6 +81,21 @@ export const TargetModal: React.FC<TargetModalProps> = ({
             <X className="w-5 h-5" />
           </button>
         </div>
+
+        {/* Polite Hindi reminder when user tried starting Mala without a target */}
+        {warningMessage && (
+          <div
+            role="alert"
+            className="rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-center border leading-snug"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              borderColor: 'var(--accent-primary)',
+              color: 'var(--accent-soft-text)',
+            }}
+          >
+            {warningMessage}
+          </div>
+        )}
 
         {/* 6 Preset buttons */}
         <div className="grid grid-cols-3 gap-3">
@@ -107,19 +136,23 @@ export const TargetModal: React.FC<TargetModalProps> = ({
             {t.customTargetLabel}
           </label>
           <input
+            ref={inputRef}
             type="number"
             min={1}
             max={1000000}
             inputMode="numeric"
+            placeholder="108"
             value={selectedValue}
             onChange={(e) => {
               setSelectedValue(e.target.value);
               setError('');
             }}
-            className="w-full text-center py-3.5 px-4 rounded-2xl border text-lg font-bold tabular-nums focus:outline-none"
+            className={`w-full text-center py-3.5 px-4 rounded-2xl border text-lg font-bold tabular-nums focus:outline-none transition-shadow ${
+              warningMessage ? 'ring-4 ring-orange-500/25 border-2' : ''
+            }`}
             style={{
               backgroundColor: 'var(--bg-surface-soft)',
-              borderColor: 'var(--border-strong)',
+              borderColor: warningMessage ? 'var(--accent-primary)' : 'var(--border-strong)',
               color: 'var(--text-primary)',
             }}
           />
@@ -129,7 +162,7 @@ export const TargetModal: React.FC<TargetModalProps> = ({
               {t.malaWord} ({parsedNumber} {t.jaapWord})
             </p>
           )}
-          {error && <p className="text-center text-xs text-rose-500 mt-1.5">{error}</p>}
+          {error && <p className="text-center text-xs text-rose-500 mt-1.5 font-semibold">{error}</p>}
         </div>
 
         {/* Full-width Confirm CTA */}

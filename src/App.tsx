@@ -283,6 +283,7 @@ export default function App() {
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
   const [mantraModalOpen, setMantraModalOpen] = useState(false);
   const [targetModalOpen, setTargetModalOpen] = useState(false);
+  const [targetWarningPrompt, setTargetWarningPrompt] = useState<string | null>(null);
   const [malaCountModalOpen, setMalaCountModalOpen] = useState(false);
   const [malaModalOpen, setMalaModalOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -476,6 +477,25 @@ export default function App() {
       setVoiceStatusMessage(null);
     }, durationMs);
   }, []);
+
+  /**
+   * Validation rule: user must set a valid target (> 0) before starting the Mala or counting.
+   * When target is empty/0, show the polite Hindi message and auto-open/focus the target input box.
+   */
+  const ensureValidTargetOrPrompt = useCallback((): boolean => {
+    const snap = stateRef.current;
+    const isValid =
+      typeof snap.targetCount === 'number' &&
+      Number.isFinite(snap.targetCount) &&
+      snap.targetCount > 0;
+    if (isValid) return true;
+
+    const msg = 'कृपया पहले लक्ष्य (Target) भरें, तभी माला चालू होगी।';
+    flashStatus(msg, 4000);
+    setTargetWarningPrompt(msg);
+    setTargetModalOpen(true);
+    return false;
+  }, [flashStatus]);
 
   const stopRingingAlarm = useCallback(() => {
     if (alarmVibrateIntervalRef.current !== null) {
@@ -857,6 +877,17 @@ export default function App() {
   const commitCompletedJaap = useCallback(
     (playClick: boolean): { nextCount: number; reachedTargetNow: boolean; completedMalaNow: boolean } => {
       const snap = stateRef.current;
+      if (
+        typeof snap.targetCount !== 'number' ||
+        !Number.isFinite(snap.targetCount) ||
+        snap.targetCount <= 0
+      ) {
+        return {
+          nextCount: snap.currentCount,
+          reachedTargetNow: false,
+          completedMalaNow: false,
+        };
+      }
       const strings = getTranslations(snap.settings.language);
       const mantra =
         snap.mantras.find((m) => m.id === snap.selectedMantraId) || snap.mantras[0];
@@ -1303,6 +1334,7 @@ export default function App() {
    *     Touching a bead immediately commits +1 and advances 1 bead.
    */
   const handleManualBeadTap = useCallback(() => {
+    if (!ensureValidTargetOrPrompt()) return;
     unlockAudioContext();
     const snap = stateRef.current;
     const upcomingCount = snap.currentCount + 1;
@@ -1396,7 +1428,7 @@ export default function App() {
 
     // Manual Mic is OFF -> immediate +1 bead advance on touch (zero automatic speech)
     commitCompletedJaap(snap.settings.soundEnabled);
-  }, [commitCompletedJaap, flashStatus]);
+  }, [commitCompletedJaap, ensureValidTargetOrPrompt, flashStatus]);
 
   const handleCancelManualMic = useCallback(() => {
     if (manualMicControllerRef.current) {
@@ -1411,6 +1443,7 @@ export default function App() {
 
   // Auto Play / Resume Handler (Hands-free continuous listening — never speaks mantra)
   const handleAutoPlay = useCallback(() => {
+    if (!ensureValidTargetOrPrompt()) return;
     unlockAudioContext();
     warmUpSpeechSynthesis(true, true);
     if (isListeningPreviewRef.current) {
@@ -1450,7 +1483,7 @@ export default function App() {
     if (autoPlayingRef.current) return;
 
     startAutoContinuousMic();
-  }, [startAutoContinuousMic]);
+  }, [ensureValidTargetOrPrompt, startAutoContinuousMic]);
 
   // Auto Pause Handler
   const handleAutoPause = useCallback(() => {
@@ -1485,6 +1518,7 @@ export default function App() {
       return;
     }
 
+    if (!ensureValidTargetOrPrompt()) return;
     stopAllChanting();
     const snap = stateRef.current;
     const mantra =
@@ -1533,7 +1567,7 @@ export default function App() {
       setMicTranscript('');
       setIsMalaTimerRunning(true);
     }
-  }, [commitCompletedJaap, flashStatus, isMicListening, stopAllChanting]);
+  }, [commitCompletedJaap, ensureValidTargetOrPrompt, flashStatus, isMicListening, stopAllChanting]);
 
   const handleChantModeChange = useCallback(
     (nextMode: ChantMode) => {
@@ -2402,10 +2436,15 @@ export default function App() {
         <TargetModal
           isOpen={targetModalOpen}
           currentTarget={state.targetCount}
-          onConfirm={(newTarget) =>
-            setState((prev) => ({ ...prev, targetCount: newTarget }))
-          }
-          onClose={() => setTargetModalOpen(false)}
+          warningMessage={targetWarningPrompt}
+          onConfirm={(newTarget) => {
+            setTargetWarningPrompt(null);
+            setState((prev) => ({ ...prev, targetCount: newTarget }));
+          }}
+          onClose={() => {
+            setTargetWarningPrompt(null);
+            setTargetModalOpen(false);
+          }}
         />
 
         {/* Mala Count Selector Modal (1 Mala = 108 beads auto-multiplier) */}
@@ -2414,6 +2453,7 @@ export default function App() {
           currentTarget={state.targetCount}
           onConfirmMalas={(malasCount) => {
             const newTarget = malasCount * 108;
+            setTargetWarningPrompt(null);
             setState((prev) => ({ ...prev, targetCount: newTarget }));
             flashStatus(
               `${malasCount} ${t.malaSingleSuffix} = ${newTarget} ${t.jaapWord} (${t.targetPrefix}) ✓`,
