@@ -68,7 +68,7 @@ jobs:
             sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n        <item name="android:fitsSystemWindows">true</item>\n    </style>|g' "$STYLES"
           fi
 
-      - name: Update Android minSdkVersion to 24 & Set versionCode to 3
+      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 4
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -78,21 +78,25 @@ jobs:
               with open(vars_path, "r") as f:
                   content = f.read()
               content = re.sub(r"(minSdkVersion\s*=\s*)(\d+)", lambda m: f"{m.group(1)}{max(24, int(m.group(2)))}", content)
+              content = re.sub(r"(compileSdkVersion\s*=\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
+              content = re.sub(r"(targetSdkVersion\s*=\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
               with open(vars_path, "w") as f:
                   f.write(content)
-              print("Updated android/variables.gradle minSdkVersion >= 24")
+              print("Updated android/variables.gradle (minSdk >= 24, compileSdk/targetSdk >= 36)")
 
           for gradle_path in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
               if os.path.exists(gradle_path):
                   with open(gradle_path, "r") as f:
                       content = f.read()
                   content = re.sub(r"(minSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(24, int(m.group(2)))}", content)
+                  content = re.sub(r"(compileSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
+                  content = re.sub(r"(targetSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   def set_vc(m):
-                      return f"{m.group(1)}{max(3, int(m.group(2)))}"
+                      return f"{m.group(1)}{max(4, int(m.group(2)))}"
                   content, count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", set_vc, content, count=1)
                   with open(gradle_path, "w") as f:
                       f.write(content)
-                  print(f"Updated {gradle_path} (versionCode set to 3: {count > 0})")
+                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 4: {count > 0})")
           PYEOF
 
       - name: Add AdMob App ID & AD_ID Permission to AndroidManifest.xml
