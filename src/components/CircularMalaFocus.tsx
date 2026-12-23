@@ -69,9 +69,9 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center w-full gap-4 sm:gap-5 py-1">
+    <div className="flex flex-col items-center justify-center w-full gap-1.5 sm:gap-2.5 py-0">
       {/* Glowing Circular 108-Bead Progress Ring */}
-      <div className="relative w-[290px] h-[290px] sm:w-[320px] sm:h-[320px] flex items-center justify-center select-none">
+      <div className="relative w-[min(206px,28dvh)] h-[min(206px,28dvh)] sm:w-[252px] sm:h-[252px] flex items-center justify-center select-none shrink-0">
         <svg
           viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
           className="w-full h-full drop-shadow-sm"
@@ -164,9 +164,9 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
         </svg>
 
         {/* Centered Counter Details inside the Ring */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-10 pointer-events-none">
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 sm:px-9 pointer-events-none">
           <div
-            className="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full mb-1.5 border"
+            className="text-[9.5px] sm:text-xs font-bold px-1.5 py-0.5 rounded-full mb-0.5 border leading-tight"
             style={{
               backgroundColor: 'var(--accent-soft)',
               borderColor: 'var(--border-subtle)',
@@ -177,12 +177,12 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
           </div>
 
           <div
-            className="text-4xl sm:text-[42px] leading-none font-extrabold tabular-nums tracking-tight"
+            className="text-[28px] sm:text-[36px] leading-none font-extrabold tabular-nums tracking-tight"
             style={{ color: 'var(--text-primary)' }}
           >
             {completedInCurrentMala}
             <span
-              className="text-base sm:text-lg font-bold ml-1"
+              className="text-xs sm:text-base font-bold ml-1"
               style={{ color: 'var(--text-muted)' }}
             >
               / 108
@@ -190,7 +190,7 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
           </div>
 
           <div
-            className="mt-2 text-xs font-bold tabular-nums"
+            className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs font-bold tabular-nums leading-tight"
             style={{ color: 'var(--accent-soft-text)' }}
           >
             {isEn ? `Target: ${currentCount} / ${targetCount}` : `लक्ष्य: ${currentCount} / ${targetCount}`}
@@ -198,7 +198,7 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
           </div>
 
           <div
-            className="mt-1.5 pt-1.5 border-t w-36 text-[11px] font-semibold tabular-nums"
+            className="mt-0.5 sm:mt-1 pt-0.5 sm:pt-1 border-t w-24 sm:w-32 text-[9.5px] sm:text-[10.5px] font-semibold tabular-nums leading-tight"
             style={{
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-secondary)',
@@ -211,12 +211,12 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
       </div>
 
       {/* Large Round 'ॐ TAP TO CHANT' Button */}
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-1.5 sm:gap-2 pb-2 shrink-0">
         <button
           key={pulseKey}
           type="button"
           onClick={handleTap}
-          className="relative w-40 h-40 sm:w-44 sm:h-44 rounded-full flex flex-col items-center justify-center text-white border-4 transition-transform duration-100 active:scale-95 focus:outline-none focus-visible:ring-4 cursor-pointer select-none shadow-2xl"
+          className="relative w-[clamp(104px,15dvh,126px)] h-[clamp(104px,15dvh,126px)] sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center text-white border-4 transition-transform duration-100 active:scale-95 focus:outline-none focus-visible:ring-4 cursor-pointer select-none shadow-2xl"
           style={{
             background: `radial-gradient(circle at 32% 28%, ${ringColor} 0%, var(--accent-primary) 58%, #3a1a08 100%)`,
             borderColor: isActive ? '#ffe29e' : 'rgba(255, 240, 210, 0.72)',
@@ -227,15 +227,15 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
           aria-label={isEn ? 'Om Tap to Chant' : 'ॐ जाप के लिए टैप करें'}
         >
           <span
-            className="text-5xl sm:text-6xl leading-none font-serif drop-shadow-md"
+            className="text-3xl sm:text-4xl leading-none font-serif drop-shadow-md"
             style={{ color: '#fff8eb' }}
           >
             ॐ
           </span>
-          <span className="mt-1.5 text-[11px] sm:text-xs font-extrabold tracking-wider uppercase text-amber-50/95">
+          <span className="mt-0.5 text-[9px] sm:text-[10.5px] font-extrabold tracking-wider uppercase text-amber-50/95">
             {isEn ? 'TAP TO CHANT' : 'TAP TO CHANT'}
           </span>
-          <span className="text-[10.5px] font-semibold text-amber-100/90 mt-0.5">
+          <span className="text-[8.5px] sm:text-[10px] font-semibold text-amber-100/90 mt-0.5">
             {isEn ? 'Touch to count +1' : 'जाप के लिए टैप करें'}
           </span>
         </button>
@@ -245,7 +245,7 @@ export const CircularMalaFocus: React.FC<CircularMalaFocusProps> = ({
             type="button"
             onClick={onUndoOneBead}
             disabled={currentCount <= 0}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-2xl border text-xs font-bold transition-transform active:scale-95 disabled:opacity-45"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-1 sm:py-1.5 rounded-2xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 disabled:opacity-45"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',

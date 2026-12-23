@@ -2046,30 +2046,30 @@ export default function App() {
       onOpenLanguageModal={() => setLanguageModalOpen(true)}
     >
       <div
-        className="min-h-screen flex flex-col relative overflow-x-hidden"
-        style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+        className="h-full w-full flex flex-col relative overflow-x-clip"
+        style={{ height: '100%', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
       >
         {/* Subtle Sacred Mandala Background */}
         <MandalaBackground />
 
         {/* Top Application Header Bar */}
         <header
-          className="sticky top-0 z-30 border-b backdrop-blur-md"
+          className="relative shrink-0 z-30 border-b backdrop-blur-md"
           style={{
             backgroundColor: 'var(--nav-bg)',
             borderColor: 'var(--border-subtle)',
           }}
         >
-          <div className="max-w-5xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="max-w-5xl mx-auto px-2.5 sm:px-6 h-[40px] sm:h-14 flex items-center justify-between gap-1.5 sm:gap-2">
             {/* Left: Hamburger Menu Button */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition-colors hover:opacity-80 shrink-0"
+              className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center transition-colors hover:opacity-80 shrink-0"
               style={{ color: 'var(--text-primary)' }}
               aria-label={t.openMenuAria}
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
             {/* Center: Spiritual Emblem + App Title */}
@@ -2094,7 +2094,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLanguageModalOpen(true)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border text-xs font-bold min-h-[38px] shrink-0 transition-transform active:scale-95 whitespace-nowrap"
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full border text-xs font-bold min-h-[32px] sm:min-h-[38px] shrink-0 transition-transform active:scale-95 whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
@@ -2112,7 +2112,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('leaderboard')}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-full border font-bold text-xs sm:text-sm tabular-nums min-h-[38px] shrink-0 transition-transform active:scale-95"
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full border font-bold text-xs sm:text-sm tabular-nums min-h-[32px] sm:min-h-[38px] shrink-0 transition-transform active:scale-95"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
@@ -2156,8 +2156,15 @@ export default function App() {
 
         {/* Main Active Screen */}
         <main
-          className="flex-1 w-full"
-          style={{ paddingBottom: 'var(--admob-banner-height, 0px)' }}
+          className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-clip"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            overflowX: 'clip',
+            WebkitOverflowScrolling: 'touch',
+            paddingBottom: '4px',
+          }}
         >
           {activeTab === 'home' && (
             <HomeScreen
@@ -2306,19 +2313,19 @@ export default function App() {
 
         {/* Bottom 3-Tab Navigation Bar */}
         <nav
-          className="fixed left-0 right-0 z-30 border-t backdrop-blur-md"
+          className="relative shrink-0 z-30 border-t shadow-[0_-4px_18px_rgba(0,0,0,0.06)]"
           style={{
-            bottom: 'var(--admob-banner-height, 0px)',
-            backgroundColor: 'var(--nav-bg)',
+            paddingBottom: 'var(--nav-safe-bottom, env(safe-area-inset-bottom, 0px))',
+            backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
           aria-label="Main Navigation"
         >
-          <div className="max-w-5xl mx-auto grid grid-cols-3 h-15">
+          <div className="max-w-5xl mx-auto grid grid-cols-3 h-[48px] sm:h-[60px]">
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[48px]"
+              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[44px]"
               style={{
                 color:
                   activeTab === 'home' || activeTab === 'history' || activeTab === 'settings'
@@ -2326,14 +2333,14 @@ export default function App() {
                     : 'var(--text-muted)',
               }}
             >
-              <Home className="w-5 h-5" />
-              <span className="text-[11px] font-bold whitespace-nowrap">{t.navHome}</span>
+              <Home className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+              <span className="text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap leading-none">{t.navHome}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('leaderboard')}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[48px]"
+              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[44px]"
               style={{
                 color:
                   activeTab === 'leaderboard'
@@ -2341,18 +2348,18 @@ export default function App() {
                     : 'var(--text-muted)',
               }}
             >
-              <BarChart3 className="w-5 h-5" />
-              <span className="text-[11px] font-bold whitespace-nowrap">{t.navLeaderboard}</span>
+              <BarChart3 className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+              <span className="text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap leading-none">{t.navLeaderboard}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShareModalOpen(true)}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[48px]"
+              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[44px]"
               style={{ color: '#22c55e' }}
             >
-              <MessageCircle className="w-5 h-5" />
-              <span className="text-[11px] font-bold whitespace-nowrap">{t.navShare}</span>
+              <MessageCircle className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+              <span className="text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap leading-none">{t.navShare}</span>
             </button>
           </div>
         </nav>

@@ -28,6 +28,10 @@ export const AdMobBannerSlot: React.FC = () => {
         '--admob-banner-height',
         safePx > 0 ? `calc(${safePx}px + env(safe-area-inset-bottom, 0px))` : '0px'
       );
+      document.documentElement.style.setProperty(
+        '--nav-safe-bottom',
+        safePx > 0 ? '0px' : 'env(safe-area-inset-bottom, 0px)'
+      );
     };
 
     // Expose hook so native Kotlin/Java WebView hosts can pass exact AdView dp height
@@ -77,6 +81,10 @@ export const AdMobBannerSlot: React.FC = () => {
         delete window.__SSJ_SET_ADMOB_BANNER_HEIGHT__;
       }
       document.documentElement.style.setProperty('--admob-banner-height', '0px');
+      document.documentElement.style.setProperty(
+        '--nav-safe-bottom',
+        'env(safe-area-inset-bottom, 0px)'
+      );
     };
   }, []);
 
@@ -101,11 +109,11 @@ export const AdMobBannerSlot: React.FC = () => {
       data-admob-app-id={ADMOB_CONFIG.appId}
       data-admob-unit-id={getActiveBannerAdUnitId()}
       data-admob-test={String(isAdMobTestMode())}
-      className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-center border-t"
+      className="relative shrink-0 w-full z-40 flex items-center justify-center border-t"
       style={{
         height: `calc(${bannerHeight}px + env(safe-area-inset-bottom, 0px))`,
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        backgroundColor: 'var(--nav-bg)',
+        backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
       }}
       aria-label="Advertisement"

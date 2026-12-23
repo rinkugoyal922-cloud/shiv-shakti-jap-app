@@ -65,8 +65,35 @@ jobs:
           done
           STYLES="android/app/src/main/res/values/styles.xml"
           if [ -f "$STYLES" ]; then
-            sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n    </style>|g' "$STYLES"
+            sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n        <item name="android:fitsSystemWindows">true</item>\n    </style>|g' "$STYLES"
           fi
+
+      - name: Update Android minSdkVersion to 24 & Increment versionCode
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          vars_path = "android/variables.gradle"
+          if os.path.exists(vars_path):
+              with open(vars_path, "r") as f:
+                  content = f.read()
+              content = re.sub(r"(minSdkVersion\s*=\s*)(\d+)", lambda m: f"{m.group(1)}{max(24, int(m.group(2)))}", content)
+              with open(vars_path, "w") as f:
+                  f.write(content)
+              print("Updated android/variables.gradle minSdkVersion >= 24")
+
+          for gradle_path in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
+              if os.path.exists(gradle_path):
+                  with open(gradle_path, "r") as f:
+                      content = f.read()
+                  content = re.sub(r"(minSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(24, int(m.group(2)))}", content)
+                  def bump_vc(m):
+                      return f"{m.group(1)}{int(m.group(2)) + 1}"
+                  content, count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", bump_vc, content, count=1)
+                  with open(gradle_path, "w") as f:
+                      f.write(content)
+                  print(f"Updated {gradle_path} (versionCode bumped: {count > 0})")
+          PYEOF
 
       - name: Add AdMob App ID to AndroidManifest.xml
         run: |
