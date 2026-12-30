@@ -1,7 +1,55 @@
-import React, { useState } from 'react';
-import { Check, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Mic, MicOff, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Mantra } from '../types';
+
+type MicField = 'title' | 'chant';
+
+interface LocalSpeechResultItem {
+  transcript?: string;
+}
+
+interface LocalSpeechResult {
+  isFinal?: boolean;
+  length: number;
+  [index: number]: LocalSpeechResultItem;
+}
+
+interface LocalSpeechEvent {
+  resultIndex: number;
+  results: {
+    length: number;
+    [index: number]: LocalSpeechResult;
+  };
+}
+
+interface LocalSpeechErrorEvent {
+  error?: string;
+}
+
+interface LocalSpeechRecognition {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives?: number;
+  onresult: ((ev: LocalSpeechEvent) => void) | null;
+  onerror: ((ev: LocalSpeechErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type LocalSpeechRecognitionCtor = new () => LocalSpeechRecognition;
+
+function getSpeechCtor(): LocalSpeechRecognitionCtor | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as {
+    SpeechRecognition?: LocalSpeechRecognitionCtor;
+    webkitSpeechRecognition?: LocalSpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition || win.webkitSpeechRecognition || null;
+}
 
 interface MantraModalProps {
   isOpen: boolean;
@@ -26,13 +74,192 @@ export const MantraModal: React.FC<MantraModalProps> = ({
   onToggleFavourite,
   onClose,
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const isEn = lang === 'en';
   const [filterTab, setFilterTab] = useState<'all' | 'fav'>('all');
   const [mode, setMode] = useState<'list' | 'add' | 'edit'>('list');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [titleInput, setTitleInput] = useState('');
   const [chantInput, setChantInput] = useState('');
   const [errorText, setErrorText] = useState('');
+  const [activeMicField, setActiveMicField] = useState<MicField | null>(null);
+  const [micNotice, setMicNotice] = useState<string | null>(null);
+
+  const recognitionRef = useRef<LocalSpeechRecognition | null>(null);
+  const activeMicFieldRef = useRef<MicField | null>(null);
+  const baseTextRef = useRef('');
+  const finalAccumRef = useRef('');
+  const restartTimerRef = useRef<number | null>(null);
+  const titleInputRef = useRef('');
+  const chantInputRef = useRef('');
+
+  useEffect(() => {
+    titleInputRef.current = titleInput;
+  }, [titleInput]);
+
+  useEffect(() => {
+    chantInputRef.current = chantInput;
+  }, [chantInput]);
+
+  const stopVoiceMic = useCallback(() => {
+    activeMicFieldRef.current = null;
+    setActiveMicField(null);
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    if (rec) {
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      try {
+        rec.stop();
+      } catch {
+        try {
+          rec.abort();
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || mode === 'list') {
+      stopVoiceMic();
+    }
+  }, [isOpen, mode, stopVoiceMic]);
+
+  useEffect(() => {
+    return () => {
+      stopVoiceMic();
+    };
+  }, [stopVoiceMic]);
+
+  const startRecognitionSession = useCallback((field: MicField) => {
+    const Ctor = getSpeechCtor();
+    if (!Ctor) {
+      setMicNotice(
+        isEn
+          ? 'Voice typing is not supported in this browser.'
+          : 'इस ब्राउज़र में आवाज़ से टाइपिंग उपलब्ध नहीं है।'
+      );
+      stopVoiceMic();
+      return;
+    }
+
+    const rec = new Ctor();
+    rec.lang = 'hi-IN';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (event: LocalSpeechEvent) => {
+      if (activeMicFieldRef.current !== field) return;
+      let interimText = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const res = event.results[i];
+        const phrase = (res?.[0]?.transcript || '').trim();
+        if (!phrase) continue;
+        if (res.isFinal) {
+          finalAccumRef.current = `${finalAccumRef.current} ${phrase}`.replace(/\s+/g, ' ').trim();
+        } else {
+          interimText = `${interimText} ${phrase}`.replace(/\s+/g, ' ').trim();
+        }
+      }
+
+      const combined = [baseTextRef.current, finalAccumRef.current, interimText]
+        .filter(Boolean)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trimStart();
+
+      if (field === 'title') {
+        titleInputRef.current = combined;
+        setTitleInput(combined);
+      } else {
+        chantInputRef.current = combined;
+        setChantInput(combined);
+      }
+    };
+
+    rec.onerror = (event: LocalSpeechErrorEvent) => {
+      const err = event?.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        setMicNotice(
+          isEn
+            ? 'Microphone permission denied. Please allow mic access.'
+            : 'माइक की अनुमति नहीं मिली। कृपया ब्राउज़र/फोन में माइक अनुमति दें।'
+        );
+        stopVoiceMic();
+      } else if (err === 'audio-capture') {
+        setMicNotice(
+          isEn
+            ? 'No microphone detected on this device.'
+            : 'इस डिवाइस पर कोई माइक नहीं मिला।'
+        );
+        stopVoiceMic();
+      }
+      // Transient 'no-speech' / 'aborted' are ignored so continuous mode keeps listening via onend restart
+    };
+
+    rec.onend = () => {
+      recognitionRef.current = null;
+      if (activeMicFieldRef.current === field) {
+        // Persist confirmed speech before restarting so pauses to breathe never lose text or stop listening
+        baseTextRef.current = [baseTextRef.current, finalAccumRef.current]
+          .filter(Boolean)
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        finalAccumRef.current = '';
+        if (restartTimerRef.current !== null) {
+          window.clearTimeout(restartTimerRef.current);
+        }
+        restartTimerRef.current = window.setTimeout(() => {
+          restartTimerRef.current = null;
+          if (activeMicFieldRef.current === field) {
+            startRecognitionSession(field);
+          }
+        }, 180);
+      }
+    };
+
+    recognitionRef.current = rec;
+    try {
+      rec.start();
+    } catch {
+      // Retry briefly if previous session is still releasing the mic hardware
+      restartTimerRef.current = window.setTimeout(() => {
+        restartTimerRef.current = null;
+        if (activeMicFieldRef.current === field) {
+          try {
+            rec.start();
+          } catch {
+            stopVoiceMic();
+          }
+        }
+      }, 250);
+    }
+  }, [isEn, stopVoiceMic]);
+
+  const toggleVoiceMic = (field: MicField) => {
+    setMicNotice(null);
+    if (activeMicFieldRef.current === field) {
+      stopVoiceMic();
+      return;
+    }
+
+    stopVoiceMic();
+    const currentValue = (field === 'title' ? titleInputRef.current : chantInputRef.current).trim();
+    baseTextRef.current = currentValue;
+    finalAccumRef.current = '';
+    activeMicFieldRef.current = field;
+    setActiveMicField(field);
+    startRecognitionSession(field);
+  };
 
   if (!isOpen) return null;
 
@@ -40,6 +267,8 @@ export const MantraModal: React.FC<MantraModalProps> = ({
     filterTab === 'fav' ? mantras.filter((m) => m.isFavourite) : mantras;
 
   const openAddForm = () => {
+    stopVoiceMic();
+    setMicNotice(null);
     setMode('add');
     setEditingId(null);
     setTitleInput('');
@@ -48,6 +277,9 @@ export const MantraModal: React.FC<MantraModalProps> = ({
   };
 
   const openEditForm = (m: Mantra) => {
+    if (m.isDefault || m.isLocked || !m.isCustom) return;
+    stopVoiceMic();
+    setMicNotice(null);
     setMode('edit');
     setEditingId(m.id);
     setTitleInput(m.title);
@@ -57,6 +289,7 @@ export const MantraModal: React.FC<MantraModalProps> = ({
 
   const handleSaveForm = (e: React.FormEvent) => {
     e.preventDefault();
+    stopVoiceMic();
     const cleanTitle = titleInput.trim();
     const cleanChant = (chantInput.trim() || cleanTitle).trim();
     if (!cleanTitle) {
@@ -174,6 +407,7 @@ export const MantraModal: React.FC<MantraModalProps> = ({
               ) : (
                 filteredMantras.map((mantra) => {
                   const isSelected = mantra.id === selectedMantraId;
+                  const isLockedDefault = Boolean(mantra.isDefault || mantra.isLocked || !mantra.isCustom);
                   return (
                     <div
                       key={mantra.id}
@@ -193,9 +427,10 @@ export const MantraModal: React.FC<MantraModalProps> = ({
                         className="flex-1 text-left min-h-[44px] flex flex-col justify-center pr-2"
                       >
                         <span
-                          className="text-base font-semibold leading-snug"
+                          className="text-[20px] sm:text-[21px] font-black leading-snug"
                           style={{
-                            color: isSelected ? 'var(--accent-soft-text)' : 'var(--text-primary)',
+                            color: 'var(--mantra-title-color, #1a0d00)',
+                            fontWeight: 900,
                           }}
                         >
                           {mantra.title}
@@ -203,15 +438,19 @@ export const MantraModal: React.FC<MantraModalProps> = ({
                         {mantra.chantText.replace(/[-\s]+/g, ' ').trim() !==
                           mantra.title.replace(/[-\s]+/g, ' ').trim() && (
                           <span
-                            className="text-xs mt-0.5 leading-relaxed"
-                            style={{ color: 'var(--text-muted)' }}
+                            className="text-[19px] sm:text-[20px] font-extrabold mt-1.5"
+                            style={{
+                              color: 'var(--mantra-text-color, #111111)',
+                              lineHeight: 1.8,
+                              fontWeight: 800,
+                            }}
                           >
                             {mantra.chantText}
                           </span>
                         )}
                       </button>
 
-                      {/* Action buttons: Favourite, Edit, Delete, Selected Check */}
+                      {/* Action buttons: Favourite, Edit/Delete (custom mantras only), Selected Check */}
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
@@ -227,18 +466,20 @@ export const MantraModal: React.FC<MantraModalProps> = ({
                           />
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(mantra)}
-                          className="w-9 h-9 rounded-full flex items-center justify-center hover:opacity-80"
-                          style={{ color: 'var(--text-secondary)' }}
-                          title={t.editMantraTitle}
-                          aria-label={t.editMantraTitle}
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </button>
+                        {!isLockedDefault && (
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(mantra)}
+                            className="w-9 h-9 rounded-full flex items-center justify-center hover:opacity-80"
+                            style={{ color: 'var(--text-secondary)' }}
+                            title={t.editMantraTitle}
+                            aria-label={t.editMantraTitle}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                        )}
 
-                        {mantras.length > 1 && (
+                        {!isLockedDefault && mantras.length > 1 && (
                           <button
                             type="button"
                             onClick={() => onDelete(mantra.id)}
@@ -282,51 +523,176 @@ export const MantraModal: React.FC<MantraModalProps> = ({
             </div>
           </>
         ) : (
-          /* Add / Edit Mantra Form */
-          <form onSubmit={handleSaveForm} className="p-5 space-y-4">
+          /* Add / Edit Mantra Form with Continuous Hindi Voice Mic */
+          <form onSubmit={handleSaveForm} className="p-5 space-y-4 overflow-y-auto">
             <div>
-              <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                {t.mantraNameInputLabel}
-              </label>
-              <input
-                type="text"
-                value={titleInput}
-                onChange={(e) => setTitleInput(e.target.value)}
-                placeholder={t.mantraNamePlaceholder}
-                className="w-full px-4 py-3 rounded-xl border text-base focus:outline-none"
-                style={{
-                  backgroundColor: 'var(--bg-surface-soft)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
-                }}
-                autoFocus
-              />
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="block text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  {t.mantraNameInputLabel}
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={titleInput}
+                  onChange={(e) => {
+                    setTitleInput(e.target.value);
+                    if (activeMicFieldRef.current === 'title') {
+                      baseTextRef.current = e.target.value.trim();
+                      finalAccumRef.current = '';
+                    }
+                  }}
+                  placeholder={t.mantraNamePlaceholder}
+                  className="flex-1 min-w-0 px-4 py-3 rounded-xl border text-base font-semibold focus:outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-soft)',
+                    borderColor: activeMicField === 'title' ? '#dc2626' : 'var(--border-strong)',
+                    color: 'var(--text-primary)',
+                  }}
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => toggleVoiceMic('title')}
+                  className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 transition-transform active:scale-95 ${
+                    activeMicField === 'title' ? 'bg-rose-600 border-rose-600 text-white animate-pulse' : ''
+                  }`}
+                  style={
+                    activeMicField === 'title'
+                      ? undefined
+                      : {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent-primary)',
+                          color: 'var(--accent-primary)',
+                        }
+                  }
+                  aria-label={
+                    activeMicField === 'title'
+                      ? isEn
+                        ? 'Stop voice typing'
+                        : 'आवाज़ रिकॉर्डिंग बंद करें'
+                      : isEn
+                        ? 'Speak mantra name in Hindi'
+                        : 'बोलकर मंत्र का नाम लिखें'
+                  }
+                  title={
+                    activeMicField === 'title'
+                      ? isEn
+                        ? 'Tap to stop'
+                        : 'बंद करने के लिए दबाएँ'
+                      : isEn
+                        ? 'Tap to speak in Hindi'
+                        : 'हिंदी में बोलकर लिखें'
+                  }
+                >
+                  {activeMicField === 'title' ? (
+                    <MicOff className="w-5 h-5" />
+                  ) : (
+                    <Mic className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+              {activeMicField === 'title' && (
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-rose-600">
+                  <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping shrink-0" />
+                  <span>
+                    {isEn ? 'Listening... Tap mic to stop' : 'सुन रहा हूँ... बंद करने के लिए दबाएँ'}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-1.5" style={{ color: 'var(--text-secondary)' }}>
-                {t.mantraChantInputLabel}
-              </label>
-              <textarea
-                rows={3}
-                value={chantInput}
-                onChange={(e) => setChantInput(e.target.value)}
-                placeholder={t.mantraChantPlaceholder}
-                className="w-full px-4 py-3 rounded-xl border text-base focus:outline-none resize-none"
-                style={{
-                  backgroundColor: 'var(--bg-surface-soft)',
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
-                }}
-              />
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label className="block text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  {t.mantraChantInputLabel}
+                </label>
+              </div>
+              <div className="flex items-start gap-2">
+                <textarea
+                  rows={3}
+                  value={chantInput}
+                  onChange={(e) => {
+                    setChantInput(e.target.value);
+                    if (activeMicFieldRef.current === 'chant') {
+                      baseTextRef.current = e.target.value.trim();
+                      finalAccumRef.current = '';
+                    }
+                  }}
+                  placeholder={t.mantraChantPlaceholder}
+                  className="flex-1 min-w-0 px-4 py-3 rounded-xl border text-base font-semibold leading-relaxed focus:outline-none resize-none"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-soft)',
+                    borderColor: activeMicField === 'chant' ? '#dc2626' : 'var(--border-strong)',
+                    color: 'var(--text-primary)',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => toggleVoiceMic('chant')}
+                  className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 transition-transform active:scale-95 ${
+                    activeMicField === 'chant' ? 'bg-rose-600 border-rose-600 text-white animate-pulse' : ''
+                  }`}
+                  style={
+                    activeMicField === 'chant'
+                      ? undefined
+                      : {
+                          backgroundColor: 'var(--accent-soft)',
+                          borderColor: 'var(--accent-primary)',
+                          color: 'var(--accent-primary)',
+                        }
+                  }
+                  aria-label={
+                    activeMicField === 'chant'
+                      ? isEn
+                        ? 'Stop voice typing'
+                        : 'आवाज़ रिकॉर्डिंग बंद करें'
+                      : isEn
+                        ? 'Speak full mantra text in Hindi'
+                        : 'बोलकर पूरा मंत्र पाठ लिखें'
+                  }
+                  title={
+                    activeMicField === 'chant'
+                      ? isEn
+                        ? 'Tap to stop'
+                        : 'बंद करने के लिए दबाएँ'
+                      : isEn
+                        ? 'Tap to speak in Hindi'
+                        : 'हिंदी में बोलकर लिखें'
+                  }
+                >
+                  {activeMicField === 'chant' ? (
+                    <MicOff className="w-5 h-5" />
+                  ) : (
+                    <Mic className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+              {activeMicField === 'chant' && (
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs font-bold text-rose-600">
+                  <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping shrink-0" />
+                  <span>
+                    {isEn ? 'Listening... Tap mic to stop' : 'सुन रहा हूँ... बंद करने के लिए दबाएँ'}
+                  </span>
+                </div>
+              )}
             </div>
+
+            {micNotice && (
+              <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                {micNotice}
+              </p>
+            )}
 
             {errorText && <p className="text-sm text-rose-500 font-medium">{errorText}</p>}
 
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => setMode('list')}
+                onClick={() => {
+                  stopVoiceMic();
+                  setMode('list');
+                }}
                 className="py-3 rounded-xl font-semibold min-h-[48px]"
                 style={{
                   backgroundColor: 'var(--bg-surface-soft)',

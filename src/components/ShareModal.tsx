@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, MessageCircle, Share2, X } from 'lucide-react';
+import { Check, Copy, Share2, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { MeritCoinIcon } from './BrandMark';
 
@@ -40,8 +40,6 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     lang === 'en'
       ? `🙏 Namaste! I chant "${mantraTitle}" daily on "${t.appName} (Shiv Shakti Jap)".\n📿 Total Jaap: ${totalJaap} (${totalMalas} Malas)\n\nChant with digital Rudraksha, Tulsi & Moti malas for free:\n${shareUrl}\n— ${displayName}`
       : `🙏 नमस्कार! मैं "${t.appName} (Shiv Shakti Jap)" पर नित्य "${mantraTitle}" का डिजिटल माला जाप कर रहा/रही हूँ।\n📿 ${t.kpiTotalJaap}: ${totalJaap} (${totalMalas} ${t.malaWord})\n\n${shareUrl}\n— ${displayName}`;
-
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   const handleCopy = async () => {
     try {
@@ -114,43 +112,30 @@ export const ShareModal: React.FC<ShareModalProps> = ({
           <span>{t.shareMeritNote}</span>
         </div>
 
-        <div className="space-y-2.5">
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => onShareRewarded()}
-            className="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-[#25D366] hover:bg-[#1ebe5d] flex items-center justify-center gap-2 min-h-[50px] transition-transform active:scale-[0.98]"
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="py-3 px-3 rounded-2xl font-bold text-sm border flex items-center justify-center gap-1.5 min-h-[48px]"
+            style={{
+              backgroundColor: 'var(--bg-surface-soft)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
           >
-            <MessageCircle className="w-5 h-5" />
-            <span>{t.shareWhatsappBtn}</span>
-          </a>
+            {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            <span>{copied ? t.copiedBtn : t.copyMessageBtn}</span>
+          </button>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="py-3 px-3 rounded-2xl font-bold text-sm border flex items-center justify-center gap-1.5 min-h-[48px]"
-              style={{
-                backgroundColor: 'var(--bg-surface-soft)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--text-primary)',
-              }}
-            >
-              {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? t.copiedBtn : t.copyMessageBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleNativeShare}
-              className="py-3 px-3 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-1.5 min-h-[48px]"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
-            >
-              <Share2 className="w-4 h-4" />
-              <span>{t.otherAppsShareBtn}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            className="py-3 px-3 rounded-2xl font-bold text-sm text-white flex items-center justify-center gap-1.5 min-h-[48px]"
+            style={{ backgroundColor: 'var(--accent-primary)' }}
+          >
+            <Share2 className="w-4 h-4" />
+            <span>{t.otherAppsShareBtn}</span>
+          </button>
         </div>
       </div>
     </div>

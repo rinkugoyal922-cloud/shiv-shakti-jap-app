@@ -6,13 +6,11 @@ import {
   Info,
   Lock,
   Mail,
-  MessageCircle,
-  Phone,
   RefreshCw,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { SUPPORT_EMAIL, SUPPORT_PHONE } from '../data/defaults';
+import { SUPPORT_EMAIL } from '../data/defaults';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   APP_VERSION,
@@ -64,10 +62,9 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
   const feedbackBodyText = trimmedFeedback
     ? `नमस्ते शिव शक्ति जप टीम,\n\nभक्त का नाम: ${userName || 'भक्त'}\nसुझाव / फीडबैक (गोपनीय):\n${trimmedFeedback}`
     : '';
-  const whatsappFeedbackHref = `https://wa.me/91${SUPPORT_PHONE}?text=${encodeURIComponent(feedbackBodyText)}`;
   const mailtoFeedbackHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('शिव शक्ति जप - गोपनीय सुझाव (Private Feedback)')}&body=${encodeURIComponent(feedbackBodyText)}`;
 
-  const handleFeedbackClick = (e: React.MouseEvent<HTMLAnchorElement>, channel: 'whatsapp' | 'email') => {
+  const handleFeedbackClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (!trimmedFeedback) {
       e.preventDefault();
       setFeedbackNotice(
@@ -78,13 +75,9 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
       return;
     }
     setFeedbackNotice(
-      channel === 'whatsapp'
-        ? isEn
-          ? 'Opening WhatsApp to send your private feedback directly to the developer.'
-          : 'आपका गोपनीय सुझाव सीधे डेवलपर के WhatsApp पर भेजने के लिए खुल रहा है।'
-        : isEn
-          ? 'Opening Email app to send your private feedback directly to the developer.'
-          : 'आपका गोपनीय सुझाव सीधे डेवलपर के Email पर भेजने के लिए खुल रहा है।'
+      isEn
+        ? 'Opening Email app to send your private feedback directly to the developer.'
+        : 'आपका गोपनीय सुझाव सीधे डेवलपर के Email पर भेजने के लिए खुल रहा है।'
     );
     window.setTimeout(() => setFeedbackText(''), 600);
   };
@@ -141,25 +134,6 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
         <Mail className="w-4 h-4 shrink-0" />
         <span>Email: {SUPPORT_EMAIL}</span>
       </a>
-      <div className="flex flex-wrap items-center gap-4">
-        <a
-          href={`tel:+91${SUPPORT_PHONE}`}
-          className="flex items-center gap-2 font-semibold hover:underline"
-          style={{ color: 'var(--accent-soft-text)' }}
-        >
-          <Phone className="w-4 h-4 shrink-0" />
-          <span>Phone: {SUPPORT_PHONE}</span>
-        </a>
-        <a
-          href={`https://wa.me/91${SUPPORT_PHONE}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-[#25D366] hover:bg-[#1ebe5d]"
-        >
-          <MessageCircle className="w-3.5 h-3.5" />
-          <span>WhatsApp: {SUPPORT_PHONE}</span>
-        </a>
-      </div>
     </div>
   );
 
@@ -393,7 +367,7 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
                 <strong>मंत्र सुनें, स्वचालित व माइक जाप:</strong> शुद्ध हिंदी मंत्र उच्चारण सुनें, मनका छूकर तुरंत जाप करें या माइक से बोलकर साधना करें।
               </li>
               <li>
-                <strong>9 प्रमुख मंत्र व कस्टम मंत्र सूची:</strong> ॐ नमः शिवाय, राधे राधे, राम-राम, हरे कृष्ण महामंत्र, गायत्री मंत्र आदि सहित अपने स्वयं के मंत्र जोड़ने की सुविधा।
+                <strong>46 प्रमुख मंत्र व कस्टम मंत्र सूची:</strong> ॐ नमः शिवाय, राधे राधे, राम-राम, हरे कृष्ण महामंत्र, गायत्री मंत्र, महामृत्युंजय मंत्र आदि सहित अपने स्वयं के मंत्र जोड़ने की सुविधा।
               </li>
               <li>
                 <strong>जाप रिमाइंडर, ऑफ़लाइन PWA एवं सुरक्षित डेटा:</strong> दैनिक जाप अलार्म, इंटरएक्टिव कैलेंडर और आपके डिवाइस में सुरक्षित जाप इतिहास।
@@ -409,7 +383,7 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
             {renderSupportContactBlock()}
           </section>
 
-          {/* Private Feedback Box — Goes Directly to Developer Email / WhatsApp, Never Public */}
+          {/* Private Feedback Box — Goes Directly to Developer Email, Never Public */}
           <section
             className="space-y-3 pt-4 border-t"
             style={{ borderColor: 'var(--border-subtle)' }}
@@ -448,26 +422,15 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
               }}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <a
-                href={trimmedFeedback ? whatsappFeedbackHref : '#'}
-                target={trimmedFeedback ? '_blank' : undefined}
-                rel={trimmedFeedback ? 'noopener noreferrer' : undefined}
-                onClick={(e) => handleFeedbackClick(e, 'whatsapp')}
-                className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm text-white bg-[#25D366] hover:bg-[#1ebe5d] transition-transform active:scale-[0.98] min-h-[46px]"
-              >
-                <MessageCircle className="w-4 h-4 shrink-0" />
-                <span>{isEn ? 'Send Privately on WhatsApp' : 'WhatsApp पर गोपनीय भेजें'}</span>
-              </a>
-
+            <div className="grid grid-cols-1 gap-2.5">
               <a
                 href={trimmedFeedback ? mailtoFeedbackHref : '#'}
-                onClick={(e) => handleFeedbackClick(e, 'email')}
+                onClick={handleFeedbackClick}
                 className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm text-white transition-transform active:scale-[0.98] min-h-[46px]"
                 style={{ backgroundColor: 'var(--accent-primary)' }}
               >
                 <Mail className="w-4 h-4 shrink-0" />
-                <span>{isEn ? 'Send Privately via Email' : 'Email पर गोपनीय भेजें'}</span>
+                <span>{isEn ? 'Send via Email' : 'ईमेल पर भेजें'}</span>
               </a>
             </div>
 

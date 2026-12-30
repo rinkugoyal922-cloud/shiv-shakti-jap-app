@@ -134,24 +134,36 @@ function loadSavedState(): AppState {
             Boolean(m && typeof m === 'object' && typeof m.id === 'string' && typeof m.title === 'string')
         )
       : [];
-    const rawMantras = validParsedMantras.length > 0 ? validParsedMantras : DEFAULT_MANTRAS;
 
-    const savedMantras = rawMantras.map((m) => {
-      const safeChantText = typeof m.chantText === 'string' && m.chantText.trim() ? m.chantText : m.title;
-      const safeKeywords = Array.isArray(m.matchKeywords) ? m.matchKeywords : [];
-      if (m.id === 'm-ram-ram' && m.title === 'राम-राम' && safeChantText === 'राम राम') {
-        return { ...m, chantText: 'राम-राम', matchKeywords: safeKeywords };
-      }
-      if (m.id === 'm-gayatri' && m.title === 'गायत्री मंत्र (ॐ भूर्भुवः स्वः...)') {
-        return {
-          ...m,
-          title: 'गायत्री मंत्र',
-          chantText: 'ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्',
-          matchKeywords: safeKeywords,
-        };
-      }
-      return { ...m, chantText: safeChantText, matchKeywords: safeKeywords };
+    const defaultById = new Map(DEFAULT_MANTRAS.map((dm) => [dm.id, dm]));
+    const savedById = new Map(validParsedMantras.map((m) => [m.id, m]));
+
+    // Preserve user-added custom mantras (fully editable & deletable)
+    const customMantras: Mantra[] = validParsedMantras
+      .filter((m) => !defaultById.has(m.id) && (m.isCustom === true || m.id.startsWith('m-custom-')))
+      .map((m) => ({
+        ...m,
+        chantText: typeof m.chantText === 'string' && m.chantText.trim() ? m.chantText : m.title,
+        matchKeywords: Array.isArray(m.matchKeywords) ? m.matchKeywords : [],
+        isFavourite: Boolean(m.isFavourite),
+        isDefault: false,
+        isLocked: false,
+        isCustom: true,
+      }));
+
+    // Merge all 46 built-in locked mantras, keeping user's saved Favourite status
+    const lockedDefaults: Mantra[] = DEFAULT_MANTRAS.map((dm) => {
+      const existing = savedById.get(dm.id);
+      return {
+        ...dm,
+        isFavourite: existing ? Boolean(existing.isFavourite) : dm.isFavourite,
+        isDefault: true,
+        isLocked: true,
+        isCustom: false,
+      };
     });
+
+    const savedMantras: Mantra[] = [...customMantras, ...lockedDefaults];
 
     const selectedMantraId = savedMantras.some((m) => m.id === parsed.selectedMantraId)
       ? (parsed.selectedMantraId as string)
@@ -1780,6 +1792,8 @@ export default function App() {
       chantText,
       matchKeywords: keywords,
       isFavourite: false,
+      isDefault: false,
+      isLocked: false,
       isCustom: true,
     };
     setIsMalaTimerRunning(false);
@@ -1803,7 +1817,9 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       mantras: prev.mantras.map((m) =>
-        m.id === id ? { ...m, title, chantText, matchKeywords: keywords } : m
+        m.id === id && !m.isDefault && !m.isLocked && m.isCustom
+          ? { ...m, title, chantText, matchKeywords: keywords }
+          : m
       ),
     }));
   }, []);
@@ -1811,6 +1827,8 @@ export default function App() {
   const handleDeleteMantra = useCallback((id: string) => {
     setState((prev) => {
       if (prev.mantras.length <= 1) return prev;
+      const target = prev.mantras.find((m) => m.id === id);
+      if (!target || target.isDefault || target.isLocked || !target.isCustom) return prev;
       const nextMantras = prev.mantras.filter((m) => m.id !== id);
       const nextSelected =
         prev.selectedMantraId === id ? nextMantras[0].id : prev.selectedMantraId;
@@ -2169,7 +2187,7 @@ export default function App() {
             flex: 1,
             overflowY: 'auto',
             WebkitOverflowScrolling: 'touch',
-            paddingBottom: '110px',
+            paddingBottom: '0px',
           }}
         >
           {activeTab === 'home' && (
@@ -2328,7 +2346,7 @@ export default function App() {
           }}
           aria-label="Main Navigation"
         >
-          <div className="max-w-5xl mx-auto grid grid-cols-3 h-[52px] py-1.5">
+          <div className="max-w-5xl mx-auto grid grid-cols-3 min-h-[56px] py-1.5">
             <button
               type="button"
               onClick={() => setActiveTab('home')}

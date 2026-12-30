@@ -194,12 +194,6 @@ export const InfoDialogs: React.FC<InfoDialogsProps> = ({
                         rinkugoyal922@gmail.com
                       </a>
                     </div>
-                    <div>
-                      <strong>Phone / WhatsApp:</strong>{' '}
-                      <a href="tel:+919802844309" className="underline" style={{ color: 'var(--accent-soft-text)' }}>
-                        9802844309
-                      </a>
-                    </div>
                   </div>
                   <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                     {activeDialog === 'partner'
@@ -233,36 +227,7 @@ export const InfoDialogs: React.FC<InfoDialogsProps> = ({
                       color: 'var(--text-primary)',
                     }}
                   />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <a
-                      href={
-                        messageText.trim()
-                          ? `https://wa.me/919802844309?text=${encodeURIComponent(
-                              `शिव शक्ति जप (${titles[activeDialog]})\nनाम: ${profile.name || 'भक्त'}${
-                                contactEmail.trim() ? `\nसंपर्क: ${contactEmail.trim()}` : ''
-                              }\nसंदेश:\n${messageText.trim()}`
-                            )}`
-                          : '#'
-                      }
-                      target={messageText.trim() ? '_blank' : undefined}
-                      rel={messageText.trim() ? 'noopener noreferrer' : undefined}
-                      onClick={(e) => {
-                        if (!messageText.trim()) {
-                          e.preventDefault();
-                          return;
-                        }
-                        setSubmittedNotice(
-                          activeDialog === 'suggestions'
-                            ? t.suggestionsSuccess
-                            : activeDialog === 'partner'
-                              ? t.partnerSuccess
-                              : t.contactSuccess
-                        );
-                      }}
-                      className="py-3 px-4 rounded-2xl font-bold text-xs sm:text-sm text-white bg-[#25D366] hover:bg-[#1ebe5d] flex items-center justify-center min-h-[46px]"
-                    >
-                      WhatsApp · {t.sendMessageBtn}
-                    </a>
+                  <div className="grid grid-cols-1 gap-2.5">
                     <a
                       href={
                         messageText.trim()

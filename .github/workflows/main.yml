@@ -123,7 +123,7 @@ jobs:
             exit 1
           fi
 
-      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 5
+      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 6
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -147,11 +147,11 @@ jobs:
                   content = re.sub(r"(compileSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   content = re.sub(r"(targetSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   def set_vc(m):
-                      return f"{m.group(1)}{max(5, int(m.group(2)))}"
+                      return f"{m.group(1)}{max(6, int(m.group(2)))}"
                   content, count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", set_vc, content, count=1)
                   with open(gradle_path, "w") as f:
                       f.write(content)
-                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 5: {count > 0})")
+                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 6: {count > 0})")
           PYEOF
 
       - name: Add AdMob App ID & AD_ID Permission to AndroidManifest.xml

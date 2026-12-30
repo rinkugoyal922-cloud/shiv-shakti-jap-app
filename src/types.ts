@@ -42,6 +42,8 @@ export interface Mantra {
   /** Helpful keywords used to verify a complete mantra utterance in Mic mode */
   matchKeywords: string[];
   isFavourite: boolean;
+  isDefault?: boolean;
+  isLocked?: boolean;
   isCustom?: boolean;
 }
 

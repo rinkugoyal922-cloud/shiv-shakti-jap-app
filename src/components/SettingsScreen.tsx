@@ -715,7 +715,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           },
           {
             label: t.contactRowTitle,
-            sub: 'rinkugoyal922@gmail.com · WhatsApp: 9802844309',
+            sub: 'rinkugoyal922@gmail.com',
             icon: <Mail className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />,
             onClick: onOpenContact,
           },

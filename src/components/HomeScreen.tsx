@@ -267,7 +267,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* Top Info Strip: Devotee Name/City (Quick Edit Profile) + Live Digital Clock & Mala Timer */}
-      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-2 sm:pt-2.5">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-1.5 sm:pt-2">
         <div
           className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl border"
           style={{
@@ -372,7 +372,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* Main Content Area: Responsive 2-column grid (default) or Optional Circular 108-Bead Focus Mode */}
-      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-2 sm:pt-3 pb-2">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-1.5 sm:pt-2 pb-1">
         {malaViewMode === 'circular' ? (
           <div className="flex flex-col items-center gap-1 sm:gap-2.5">
             {/* Compact Focus Mode Top Bar */}
@@ -447,7 +447,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <>
         <div className="grid grid-cols-12 gap-2.5 sm:gap-6 items-start pb-0">
           {/* LEFT ZONE: Controls, Digital Counter & Audio/Voice Deck */}
-          <div className="col-span-7 sm:col-span-7 lg:col-span-7 flex flex-col gap-2.5 sm:gap-3">
+          <div className="col-span-7 sm:col-span-7 lg:col-span-7 flex flex-col gap-2 sm:gap-2.5">
             {/* Row 1: Target Button + Mala Button */}
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <button
@@ -620,11 +620,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </div>
 
           {/* RIGHT ZONE: Photorealistic Interactive Digital Mala */}
-          <div className="col-span-5 sm:col-span-5 lg:col-span-5 flex flex-col items-center justify-start pt-0.5 sm:pt-1 gap-1.5">
+          <div className="col-span-5 sm:col-span-5 lg:col-span-5 flex flex-col items-center justify-start pt-0 gap-1">
             <button
               type="button"
               onClick={() => setMalaViewMode('circular')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 min-h-[34px]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 min-h-[30px]"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
@@ -636,8 +636,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <CircleDot className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
               <span className="whitespace-nowrap">{isEn ? 'Ring View' : 'सर्कुलर रिंग'}</span>
             </button>
-            <div className="w-[126px] h-[342px] sm:w-[196px] sm:h-[476px] overflow-hidden flex justify-center shrink-0">
-              <div className="origin-top scale-[0.62] sm:scale-[0.86] shrink-0">
+            <div className="w-[120px] h-[282px] sm:w-[172px] sm:h-[364px] overflow-hidden flex justify-center shrink-0">
+              <div className="origin-top scale-[0.51] sm:scale-[0.66] shrink-0">
                 <DigitalMala
                   malaType={malaType}
                   theme={settings.theme}
@@ -661,8 +661,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         {/* FULL-WIDTH LOWER CONTROLS: 2x3 Action Buttons + Manual/Auto/Mic Deck */}
-        <div className="w-full mt-3 sm:mt-4 flex flex-col gap-3 sm:gap-3.5 pb-4">
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="w-full mt-2 sm:mt-2.5 flex flex-col gap-2 sm:gap-2.5 pb-1">
+          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={onToggleSound}
