@@ -51,6 +51,17 @@ function getSpeechCtor(): LocalSpeechRecognitionCtor | null {
   return win.SpeechRecognition || win.webkitSpeechRecognition || null;
 }
 
+interface NativeAudioPermissionBridge {
+  hasRecordAudioPermission?: () => boolean;
+  requestRecordAudio?: () => void;
+}
+
+function getNativeAudioBridge(): NativeAudioPermissionBridge | null {
+  if (typeof window === 'undefined') return null;
+  const win = window as unknown as { ShivShaktiAudioPermission?: NativeAudioPermissionBridge };
+  return win.ShivShaktiAudioPermission || null;
+}
+
 interface MantraModalProps {
   isOpen: boolean;
   mantras: Mantra[];
@@ -92,6 +103,7 @@ export const MantraModal: React.FC<MantraModalProps> = ({
   const restartTimerRef = useRef<number | null>(null);
   const titleInputRef = useRef('');
   const chantInputRef = useRef('');
+  const pendingPermissionFieldRef = useRef<MicField | null>(null);
 
   useEffect(() => {
     titleInputRef.current = titleInput;
@@ -245,14 +257,58 @@ export const MantraModal: React.FC<MantraModalProps> = ({
     }
   }, [isEn, stopVoiceMic]);
 
+  useEffect(() => {
+    const handleNativePerm = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ granted?: boolean }>).detail;
+      const pendingField = pendingPermissionFieldRef.current;
+      pendingPermissionFieldRef.current = null;
+      if (!pendingField) return;
+      if (detail?.granted) {
+        setMicNotice(null);
+        const currentValue = (pendingField === 'title' ? titleInputRef.current : chantInputRef.current).trim();
+        baseTextRef.current = currentValue;
+        finalAccumRef.current = '';
+        activeMicFieldRef.current = pendingField;
+        setActiveMicField(pendingField);
+        startRecognitionSession(pendingField);
+      } else {
+        setMicNotice(
+          isEn
+            ? 'Microphone permission denied. Please allow mic access in Android App Info.'
+            : 'माइक की अनुमति नहीं मिली। कृपया फोन की Settings → Apps → Shiv Shakti Jap → Permissions में Microphone चालू करें।'
+        );
+      }
+    };
+    window.addEventListener('ssj-audio-permission', handleNativePerm);
+    return () => {
+      window.removeEventListener('ssj-audio-permission', handleNativePerm);
+    };
+  }, [isEn, startRecognitionSession]);
+
   const toggleVoiceMic = (field: MicField) => {
     setMicNotice(null);
     if (activeMicFieldRef.current === field) {
+      pendingPermissionFieldRef.current = null;
       stopVoiceMic();
       return;
     }
 
     stopVoiceMic();
+
+    // On Android APK (Capacitor WebView), trigger native runtime RECORD_AUDIO dialog first if not yet granted
+    const nativeBridge = getNativeAudioBridge();
+    if (nativeBridge && typeof nativeBridge.hasRecordAudioPermission === 'function') {
+      try {
+        if (!nativeBridge.hasRecordAudioPermission()) {
+          pendingPermissionFieldRef.current = field;
+          nativeBridge.requestRecordAudio?.();
+          return;
+        }
+      } catch {
+        // Fall through to Web Speech API
+      }
+    }
+
     const currentValue = (field === 'title' ? titleInputRef.current : chantInputRef.current).trim();
     baseTextRef.current = currentValue;
     finalAccumRef.current = '';

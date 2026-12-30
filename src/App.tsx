@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BarChart3, BellRing, Home, Languages, Menu, MessageCircle, X } from 'lucide-react';
+import { BarChart3, BellRing, Home, Languages, Menu, Share2, X } from 'lucide-react';
 import { AdMobBannerSlot } from './components/AdMobBannerSlot';
 import { AlarmModal, AlarmRingingOverlay } from './components/AlarmModal';
 import { MandalaBackground, MeritCoinIcon } from './components/BrandMark';
@@ -2068,7 +2068,6 @@ export default function App() {
         style={{
           display: 'flex',
           flexDirection: 'column',
-          minHeight: '100dvh',
           backgroundColor: 'var(--bg-canvas)',
           color: 'var(--text-primary)',
         }}
@@ -2182,11 +2181,9 @@ export default function App() {
 
         {/* Main Active Screen */}
         <main
-          className="flex-1 w-full"
+          className="w-full"
           style={{
-            flex: 1,
-            overflowY: 'auto',
-            WebkitOverflowScrolling: 'touch',
+            width: '100%',
             paddingBottom: '0px',
           }}
         >
@@ -2335,58 +2332,72 @@ export default function App() {
         {/* Offline Connectivity Toast */}
         <OfflineIndicator />
 
-        {/* Bottom 3-Tab Navigation Bar */}
+        {/* Bottom 3-Tab Navigation Bar — rendered directly after the main card in normal flow */}
         <nav
-          className="relative w-full mt-4 shrink-0 z-30 border-t shadow-[0_-4px_18px_rgba(0,0,0,0.06)]"
-          style={{
-            marginTop: '16px',
-            paddingBottom: 'var(--nav-safe-bottom, env(safe-area-inset-bottom, 0px))',
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-subtle)',
-          }}
+          data-testid="bottom-nav-bar"
           aria-label="Main Navigation"
+          style={{
+            position: 'relative',
+            zIndex: 40,
+            display: 'flex',
+            justifyContent: 'space-around',
+            alignItems: 'center',
+            width: '100%',
+            backgroundColor: 'var(--nav-solid-bg, #ffffff)',
+            borderTop: '1px solid var(--nav-solid-border, #e5e7eb)',
+            padding: '12px 8px calc(12px + var(--nav-safe-bottom, env(safe-area-inset-bottom, 0px)))',
+            marginTop: '16px',
+            boxShadow: '0 -4px 18px rgba(0, 0, 0, 0.06)',
+          }}
         >
-          <div className="max-w-5xl mx-auto grid grid-cols-3 min-h-[56px] py-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab('home')}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[40px]"
-              style={{
-                color:
-                  activeTab === 'home' || activeTab === 'history' || activeTab === 'settings'
-                    ? 'var(--accent-primary)'
-                    : 'var(--text-muted)',
-              }}
-            >
-              <Home className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
-              <span className="text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap leading-none">{t.navHome}</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            className="flex-1 flex flex-col items-center justify-center gap-1 transition-colors min-h-[44px]"
+            style={{
+              color:
+                activeTab === 'home' || activeTab === 'history' || activeTab === 'settings'
+                  ? 'var(--accent-primary, #e66a2c)'
+                  : 'var(--text-secondary, #4b5563)',
+            }}
+          >
+            <Home
+              className="w-5 h-5"
+              style={{ color: '#e66a2c' }}
+            />
+            <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap leading-none">
+              {t.navHome}
+            </span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('leaderboard')}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[40px]"
-              style={{
-                color:
-                  activeTab === 'leaderboard'
-                    ? 'var(--accent-primary)'
-                    : 'var(--text-muted)',
-              }}
-            >
-              <BarChart3 className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
-              <span className="text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap leading-none">{t.navLeaderboard}</span>
-            </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('leaderboard')}
+            className="flex-1 flex flex-col items-center justify-center gap-1 transition-colors min-h-[44px]"
+            style={{
+              color:
+                activeTab === 'leaderboard'
+                  ? 'var(--accent-primary, #e66a2c)'
+                  : 'var(--text-secondary, #4b5563)',
+            }}
+          >
+            <BarChart3 className="w-5 h-5" />
+            <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap leading-none">
+              {t.navLeaderboard}
+            </span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => setShareModalOpen(true)}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[40px]"
-              style={{ color: '#22c55e' }}
-            >
-              <MessageCircle className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
-              <span className="text-[10.5px] sm:text-[11px] font-bold whitespace-nowrap leading-none">{t.navShare}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShareModalOpen(true)}
+            className="flex-1 flex flex-col items-center justify-center gap-1 transition-colors min-h-[44px]"
+            style={{ color: '#16a34a' }}
+          >
+            <Share2 className="w-5 h-5" style={{ color: '#16a34a' }} />
+            <span className="text-[11px] sm:text-xs font-bold whitespace-nowrap leading-none">
+              {t.navShare}
+            </span>
+          </button>
         </nav>
 
         {/* Reserved Bottom Google AdMob Banner Slot (0px on web preview, 50px on Android APK/AAB) */}

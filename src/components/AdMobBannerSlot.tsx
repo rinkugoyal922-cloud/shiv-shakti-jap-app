@@ -109,7 +109,7 @@ export const AdMobBannerSlot: React.FC = () => {
       data-admob-app-id={ADMOB_CONFIG.appId}
       data-admob-unit-id={getActiveBannerAdUnitId()}
       data-admob-test={String(isAdMobTestMode())}
-      className="fixed bottom-0 left-0 right-0 w-full z-50 flex items-center justify-center border-t"
+      className="relative w-full shrink-0 flex items-center justify-center border-t"
       style={{
         height: `calc(${bannerHeight}px + env(safe-area-inset-bottom, 0px))`,
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',
@@ -118,7 +118,7 @@ export const AdMobBannerSlot: React.FC = () => {
       }}
       aria-label="Advertisement"
     >
-      {/* Native Android AdMob Banner Ad renders cleanly inside this reserved bottom strip */}
+      {/* Native Android AdMob Banner Ad renders cleanly below the 3-tab bottom navigation bar */}
     </div>
   );
 };

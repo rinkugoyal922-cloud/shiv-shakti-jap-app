@@ -68,7 +68,7 @@ jobs:
             sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n        <item name="android:windowLightStatusBar">true</item>\n    </style>|g' "$STYLES"
           fi
 
-      - name: Configure Android Edge-to-Edge Status Bar & Safe Area Insets
+      - name: Configure Android Edge-to-Edge Status Bar, Safe Area Insets & Microphone Permission
         run: |
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           if [ -n "$MAIN_ACT" ]; then
@@ -76,17 +76,71 @@ jobs:
             cat << JAVAEOF > "$MAIN_ACT"
           $PKG
 
+          import android.Manifest;
+          import android.content.pm.PackageManager;
           import android.graphics.Color;
           import android.os.Bundle;
           import android.view.View;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.PermissionRequest;
+          import android.webkit.WebView;
+          import androidx.annotation.NonNull;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
           import androidx.core.graphics.Insets;
           import androidx.core.view.ViewCompat;
           import androidx.core.view.WindowCompat;
           import androidx.core.view.WindowInsetsCompat;
           import androidx.core.view.WindowInsetsControllerCompat;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebChromeClient;
 
           public class MainActivity extends BridgeActivity {
+              private static final int REQ_RECORD_AUDIO = 1001;
+              private PermissionRequest pendingAudioPermissionRequest = null;
+
+              private boolean hasRecordAudioPermission() {
+                  return ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                      == PackageManager.PERMISSION_GRANTED;
+              }
+
+              private void notifyWebAudioPermission(final boolean granted) {
+                  runOnUiThread(() -> {
+                      if (this.bridge != null && this.bridge.getWebView() != null) {
+                          this.bridge.getWebView().evaluateJavascript(
+                              "window.dispatchEvent(new CustomEvent('ssj-audio-permission', { detail: { granted: " + granted + " } }));",
+                              null
+                          );
+                      }
+                  });
+              }
+
+              private void requestRuntimeRecordAudio() {
+                  runOnUiThread(() -> {
+                      if (hasRecordAudioPermission()) {
+                          notifyWebAudioPermission(true);
+                      } else {
+                          ActivityCompat.requestPermissions(
+                              MainActivity.this,
+                              new String[]{Manifest.permission.RECORD_AUDIO},
+                              REQ_RECORD_AUDIO
+                          );
+                      }
+                  });
+              }
+
+              private class AudioPermissionBridge {
+                  @JavascriptInterface
+                  public boolean hasRecordAudioPermission() {
+                      return MainActivity.this.hasRecordAudioPermission();
+                  }
+
+                  @JavascriptInterface
+                  public void requestRecordAudio() {
+                      MainActivity.this.requestRuntimeRecordAudio();
+                  }
+              }
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -114,16 +168,70 @@ jobs:
                       });
                       ViewCompat.requestApplyInsets(content);
                   }
+
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      WebView webView = this.bridge.getWebView();
+                      webView.addJavascriptInterface(new AudioPermissionBridge(), "ShivShaktiAudioPermission");
+                      webView.setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              String[] requested = request.getResources();
+                              boolean wantsAudio = false;
+                              if (requested != null) {
+                                  for (String res : requested) {
+                                      if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                                          wantsAudio = true;
+                                          break;
+                                      }
+                                  }
+                              }
+                              if (!wantsAudio) {
+                                  super.onPermissionRequest(request);
+                                  return;
+                              }
+
+                              if (hasRecordAudioPermission()) {
+                                  runOnUiThread(() -> request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}));
+                              } else {
+                                  if (pendingAudioPermissionRequest != null) {
+                                      pendingAudioPermissionRequest.deny();
+                                  }
+                                  pendingAudioPermissionRequest = request;
+                                  requestRuntimeRecordAudio();
+                              }
+                          }
+                      });
+                  }
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+                  if (requestCode == REQ_RECORD_AUDIO) {
+                      boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+                      if (pendingAudioPermissionRequest != null) {
+                          final PermissionRequest req = pendingAudioPermissionRequest;
+                          pendingAudioPermissionRequest = null;
+                          runOnUiThread(() -> {
+                              if (granted) {
+                                  req.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                              } else {
+                                  req.deny();
+                              }
+                          });
+                      }
+                      notifyWebAudioPermission(granted);
+                  }
               }
           }
           JAVAEOF
-            echo "Updated $MAIN_ACT with WindowInsetsCompat safe-area padding"
+            echo "Updated $MAIN_ACT with WindowInsetsCompat safe-area padding & RECORD_AUDIO WebView permission handling"
           else
             echo "WARNING: MainActivity.java not found"
             exit 1
           fi
 
-      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 6
+      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 7
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -147,17 +255,26 @@ jobs:
                   content = re.sub(r"(compileSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   content = re.sub(r"(targetSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   def set_vc(m):
-                      return f"{m.group(1)}{max(6, int(m.group(2)))}"
+                      return f"{m.group(1)}{max(7, int(m.group(2)))}"
                   content, count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", set_vc, content, count=1)
                   with open(gradle_path, "w") as f:
                       f.write(content)
-                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 6: {count > 0})")
+                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 7: {count > 0})")
           PYEOF
 
-      - name: Add AdMob App ID & AD_ID Permission to AndroidManifest.xml
+      - name: Add AdMob App ID, AD_ID & RECORD_AUDIO Permissions to AndroidManifest.xml
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-5670287570976823~6109863648"/>\n    </application>|g' "$MANIFEST"
+          if ! grep -q "android.permission.INTERNET" "$MANIFEST"; then
+            sed -i 's|</manifest>|    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>|g' "$MANIFEST"
+          fi
+          if ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
+            sed -i 's|</manifest>|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n</manifest>|g' "$MANIFEST"
+          fi
+          if ! grep -q "android.permission.MODIFY_AUDIO_SETTINGS" "$MANIFEST"; then
+            sed -i 's|</manifest>|    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>|g' "$MANIFEST"
+          fi
           if ! grep -q "com.google.android.gms.permission.AD_ID" "$MANIFEST"; then
             sed -i 's|</manifest>|    <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>\n</manifest>|g' "$MANIFEST"
           fi
