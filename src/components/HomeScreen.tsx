@@ -200,7 +200,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     <div className="relative z-10 w-full">
       {/* Saffron / Theme Full-Width Mantra Banner with Listen & Edit */}
       <div
-        className="w-full px-3 sm:px-6 py-1.5 sm:py-2.5 border-b"
+        className="w-full px-3 sm:px-6 py-1 sm:py-2 border-b"
         style={{
           backgroundColor: 'var(--accent-banner)',
           color: 'var(--accent-banner-text)',
@@ -267,9 +267,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* Top Info Strip: Devotee Name/City (Quick Edit Profile) + Live Digital Clock & Mala Timer */}
-      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-1 sm:pt-2">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-2 sm:pt-2.5">
         <div
-          className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 px-2.5 sm:px-3.5 py-[6px] sm:py-1.5 rounded-xl sm:rounded-2xl border"
+          className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl border"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
@@ -315,7 +315,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <button
               type="button"
               onClick={onOpenAlarmModal}
-              className="flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-xs font-bold transition-transform active:scale-95 min-h-[26px] sm:min-h-[34px] text-left"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 min-h-[36px] sm:min-h-[38px] text-left"
               style={{
                 backgroundColor: activeAlarmsCount > 0 ? 'var(--accent-soft)' : 'var(--bg-surface-soft)',
                 borderColor: activeAlarmsCount > 0 ? 'var(--accent-primary)' : 'var(--border-strong)',
@@ -372,7 +372,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* Main Content Area: Responsive 2-column grid (default) or Optional Circular 108-Bead Focus Mode */}
-      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-1 sm:pt-2.5 pb-1 sm:pb-2">
+      <div className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-2 sm:pt-3 pb-2">
         {malaViewMode === 'circular' ? (
           <div className="flex flex-col items-center gap-1 sm:gap-2.5">
             {/* Compact Focus Mode Top Bar */}
@@ -444,15 +444,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             />
           </div>
         ) : (
-        <div className="grid grid-cols-12 gap-2 sm:gap-6 items-start pb-1.5 sm:pb-4">
+        <>
+        <div className="grid grid-cols-12 gap-2.5 sm:gap-6 items-start pb-0">
           {/* LEFT ZONE: Controls, Digital Counter & Audio/Voice Deck */}
-          <div className="col-span-7 sm:col-span-7 lg:col-span-7 flex flex-col gap-2 sm:gap-3">
+          <div className="col-span-7 sm:col-span-7 lg:col-span-7 flex flex-col gap-2.5 sm:gap-3">
             {/* Row 1: Target Button + Mala Button */}
-            <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={onOpenTargetModal}
-                className="flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3 py-[4px] sm:py-2 rounded-xl sm:rounded-2xl border font-bold text-[10.5px] sm:text-sm tabular-nums transition-transform active:scale-95 min-h-[28px] sm:min-h-[44px]"
+                className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-2xl border font-bold text-xs sm:text-sm tabular-nums transition-transform active:scale-95 min-h-[44px] sm:min-h-[48px]"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
@@ -474,7 +475,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <button
                 type="button"
                 onClick={onOpenMalaCountModal}
-                className="flex items-center justify-center gap-1 px-2 sm:px-3 py-[4px] sm:py-2 rounded-xl sm:rounded-2xl border font-bold text-[10.5px] sm:text-sm tabular-nums transition-transform active:scale-95 min-h-[28px] sm:min-h-[44px]"
+                className="flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-2xl border font-bold text-xs sm:text-sm tabular-nums transition-transform active:scale-95 min-h-[44px] sm:min-h-[48px]"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
@@ -499,7 +500,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <button
               type="button"
               onClick={onOpenMalaModal}
-              className="w-full flex items-center justify-between gap-1.5 sm:gap-2 px-2 py-[4px] sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl border transition-transform active:scale-[0.985] min-h-[34px] sm:min-h-[44px]"
+              className="w-full flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 rounded-2xl border transition-transform active:scale-[0.985] min-h-[48px] sm:min-h-[52px]"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
@@ -507,17 +508,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               }}
               title={t.chooseMalaTitle}
             >
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <BeadVisual malaType={malaType} size={20} theme={settings.theme} />
+              <div className="flex items-center gap-2 min-w-0">
+                <BeadVisual malaType={malaType} size={22} theme={settings.theme} />
                 <div className="text-left leading-tight min-w-0">
                   <div
-                    className="text-[11px] sm:text-xs font-bold truncate"
+                    className="text-xs sm:text-sm font-bold truncate"
                     style={{ color: 'var(--text-primary)' }}
                   >
                     {malaName}
                   </div>
                   <div
-                    className="text-[9.5px] sm:text-[10.5px] tabular-nums truncate"
+                    className="text-[10.5px] sm:text-[11px] tabular-nums truncate"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {t.beadLabel} {beadInCurrentMala} / 108
@@ -548,7 +549,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   onManualBeadTap();
                 }
               }}
-              className="relative rounded-2xl sm:rounded-3xl px-2.5 sm:px-4 py-[6px] sm:py-5 text-center select-none cursor-pointer transition-transform active:scale-[0.985]"
+              className="relative rounded-2xl sm:rounded-3xl px-3 sm:px-5 py-4 sm:py-5 text-center select-none cursor-pointer transition-transform active:scale-[0.985]"
               style={{
                 backgroundColor: 'var(--accent-counter-bg)',
                 color: 'var(--accent-counter-text)',
@@ -556,16 +557,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               }}
               aria-label={`${t.currentJaapLabel} ${currentCount}`}
             >
-              <div className="text-[9.5px] sm:text-xs font-medium opacity-85 mb-0 truncate leading-tight">
+              <div className="text-[11px] sm:text-xs font-medium opacity-85 mb-1 truncate leading-tight">
                 {t.currentJaapLabel} ({malaName})
               </div>
-              <div className="text-[28px] sm:text-6xl md:text-7xl font-bold font-mono tabular-nums leading-none tracking-tight my-[2px] sm:my-0">
+              <div className="text-[40px] sm:text-6xl md:text-7xl font-bold font-mono tabular-nums leading-none tracking-tight my-1">
                 {currentCount}
               </div>
 
               {/* Target Progress Bar */}
-              <div className="mt-[3px] sm:mt-3 max-w-[240px] mx-auto">
-                <div className="flex items-center justify-between text-[9px] sm:text-[11px] opacity-85 mb-0.5 sm:mb-1 tabular-nums leading-none">
+              <div className="mt-2.5 sm:mt-3 max-w-[240px] mx-auto">
+                <div className="flex items-center justify-between text-[10.5px] sm:text-[11px] opacity-85 mb-1 tabular-nums leading-none">
                   <span>
                     {t.targetProgressLabel}: {targetPercent}%
                   </span>
@@ -573,7 +574,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     {currentCount} / {targetCount}
                   </span>
                 </div>
-                <div className="h-[4px] sm:h-2 w-full rounded-full bg-black/25 overflow-hidden">
+                <div className="h-1.5 sm:h-2 w-full rounded-full bg-black/25 overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -590,7 +591,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               type="button"
               onClick={onUndoOneBead}
               disabled={currentCount <= 0}
-              className="w-full flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3 py-[4px] sm:py-2 rounded-xl sm:rounded-2xl border font-bold text-[10.5px] sm:text-sm transition-all active:scale-[0.98] min-h-[28px] sm:min-h-[42px] disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 rounded-2xl border font-bold text-xs sm:text-sm transition-all active:scale-[0.98] min-h-[44px] sm:min-h-[48px] disabled:opacity-45 disabled:cursor-not-allowed"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
@@ -616,78 +617,122 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </span>
             </button>
 
-            {/* Row 2 & Row 3: 3x2 Action Buttons Grid with compact 5px gaps & min-h-[44px] */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-[10px]">
-              <button
-                type="button"
-                onClick={onToggleSound}
-                className="flex flex-col items-center justify-center gap-0.5 py-[4px] sm:py-2 px-1 sm:px-1.5 rounded-xl sm:rounded-2xl border transition-transform active:scale-95 min-h-[44px] sm:min-h-[62px]"
-                style={{
-                  backgroundColor: settings.soundEnabled ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                  borderColor: settings.soundEnabled ? 'var(--accent-primary)' : 'var(--border-strong)',
-                  color: settings.soundEnabled ? 'var(--accent-counter-bg)' : 'var(--text-muted)',
-                  boxShadow: 'var(--shadow-card)',
-                }}
-                aria-label={settings.soundEnabled ? t.voiceOff : t.voiceOn}
-              >
-                {settings.soundEnabled ? (
-                  <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: 'var(--accent-primary)' }} />
-                ) : (
-                  <VolumeX className="w-4 h-4 sm:w-5 sm:h-5" />
-                )}
-                <span className="text-[9px] sm:text-[11px] font-semibold text-center leading-tight" style={{ color: 'var(--text-secondary)' }}>
-                  {settings.soundEnabled ? t.voiceOn : t.voiceOff}
-                </span>
-              </button>
+          </div>
 
-              <button
-                type="button"
-                onClick={onToggleOmSound}
-                className="flex flex-col items-center justify-center gap-0.5 py-[4px] sm:py-2 px-1 sm:px-1.5 rounded-xl sm:rounded-2xl border transition-transform active:scale-95 min-h-[44px] sm:min-h-[62px]"
-                style={{
-                  backgroundColor: settings.omSoundEnabled ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                  borderColor: settings.omSoundEnabled ? 'var(--accent-primary)' : 'var(--border-strong)',
-                  color: settings.omSoundEnabled ? 'var(--accent-primary)' : 'var(--text-muted)',
-                  boxShadow: 'var(--shadow-card)',
-                }}
-                aria-pressed={settings.omSoundEnabled}
-                title={isEn ? 'Gentle Om sound on bead tap for eyes-closed chanting' : 'आँखें बंद करके जाप के लिए हल्की ॐ ध्वनि'}
-              >
-                <span className="text-sm sm:text-lg font-serif font-bold leading-none">ॐ</span>
-                <span className="text-[8.5px] sm:text-[11px] font-semibold text-center leading-tight" style={{ color: 'var(--text-secondary)' }}>
-                  {isEn
-                    ? settings.omSoundEnabled
-                      ? 'Om Sound: On'
-                      : 'Om Sound: Off'
-                    : settings.omSoundEnabled
-                      ? 'ॐ ध्वनि: चालू'
-                      : 'ॐ ध्वनि: बंद'}
-                </span>
-              </button>
-
-              <div
-                className="flex flex-col items-center justify-center py-[4px] sm:py-2 px-1 sm:px-1.5 rounded-xl sm:rounded-2xl border min-h-[44px] sm:min-h-[62px]"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-strong)',
-                  boxShadow: 'var(--shadow-card)',
-                }}
-              >
-                <span className="text-[8.5px] sm:text-[11px] font-medium text-center leading-tight" style={{ color: 'var(--text-muted)' }}>
-                  {t.todayTotalJaap}
-                </span>
-                <span
-                  className="text-base sm:text-2xl font-bold font-mono tabular-nums leading-tight"
-                  style={{ color: 'var(--accent-soft-text)' }}
-                >
-                  {todayJaap}
-                </span>
+          {/* RIGHT ZONE: Photorealistic Interactive Digital Mala */}
+          <div className="col-span-5 sm:col-span-5 lg:col-span-5 flex flex-col items-center justify-start pt-0.5 sm:pt-1 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setMalaViewMode('circular')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] sm:text-xs font-bold transition-transform active:scale-95 min-h-[34px]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--accent-soft-text)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+              title={isEn ? 'Switch to Circular 108-Bead Focus Mode' : 'गोलाकार 108-मनका फोकस व्यू खोलें'}
+            >
+              <CircleDot className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+              <span className="whitespace-nowrap">{isEn ? 'Ring View' : 'सर्कुलर रिंग'}</span>
+            </button>
+            <div className="w-[126px] h-[342px] sm:w-[196px] sm:h-[476px] overflow-hidden flex justify-center shrink-0">
+              <div className="origin-top scale-[0.62] sm:scale-[0.86] shrink-0">
+                <DigitalMala
+                  malaType={malaType}
+                  theme={settings.theme}
+                  count={currentCount}
+                  isSpeaking={isSpeaking || isManualMicListening || (isAutoPlaying && !isAutoPaused)}
+                  isDisabledByVoice={false}
+                  onBeadAdvance={() => {
+                    if (chantMode === 'auto') {
+                      if (!isAutoPlaying) {
+                        onAutoPlay();
+                      }
+                    } else {
+                      onManualBeadTap();
+                    }
+                  }}
+                  onOpenMalaSelector={onOpenMalaModal}
+                />
               </div>
+            </div>
+          </div>
+        </div>
 
-              <button
-                type="button"
-                onClick={handleResetClick}
-                className="flex flex-col items-center justify-center gap-0.5 py-[4px] sm:py-2 px-1 sm:px-2 rounded-xl sm:rounded-2xl border transition-all active:scale-95 min-h-[44px] sm:min-h-[56px]"
+        {/* FULL-WIDTH LOWER CONTROLS: 2x3 Action Buttons + Manual/Auto/Mic Deck */}
+        <div className="w-full mt-3 sm:mt-4 flex flex-col gap-3 sm:gap-3.5 pb-4">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={onToggleSound}
+              className="flex flex-col items-center justify-center gap-1 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl border transition-transform active:scale-95 min-h-[58px] sm:min-h-[64px]"
+              style={{
+                backgroundColor: settings.soundEnabled ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                borderColor: settings.soundEnabled ? 'var(--accent-primary)' : 'var(--border-strong)',
+                color: settings.soundEnabled ? 'var(--accent-counter-bg)' : 'var(--text-muted)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+              aria-label={settings.soundEnabled ? t.voiceOff : t.voiceOn}
+            >
+              {settings.soundEnabled ? (
+                <Volume2 className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+              ) : (
+                <VolumeX className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0" />
+              )}
+              <span className="text-[11px] sm:text-xs font-semibold text-center leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                {settings.soundEnabled ? t.voiceOn : t.voiceOff}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleOmSound}
+              className="flex flex-col items-center justify-center gap-1 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl border transition-transform active:scale-95 min-h-[58px] sm:min-h-[64px]"
+              style={{
+                backgroundColor: settings.omSoundEnabled ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                borderColor: settings.omSoundEnabled ? 'var(--accent-primary)' : 'var(--border-strong)',
+                color: settings.omSoundEnabled ? 'var(--accent-primary)' : 'var(--text-muted)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+              aria-pressed={settings.omSoundEnabled}
+              title={isEn ? 'Gentle Om sound on bead tap for eyes-closed chanting' : 'आँखें बंद करके जाप के लिए हल्की ॐ ध्वनि'}
+            >
+              <span className="text-base sm:text-lg font-serif font-bold leading-none">ॐ</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-center leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                {isEn
+                  ? settings.omSoundEnabled
+                    ? 'Om Sound: On'
+                    : 'Om Sound: Off'
+                  : settings.omSoundEnabled
+                    ? 'ॐ ध्वनि: चालू'
+                    : 'ॐ ध्वनि: बंद'}
+              </span>
+            </button>
+
+            <div
+              className="flex flex-col items-center justify-center gap-0.5 py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-2xl border min-h-[58px] sm:min-h-[64px]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-strong)',
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <span className="text-[10.5px] sm:text-xs font-medium text-center leading-tight" style={{ color: 'var(--text-muted)' }}>
+                {t.todayTotalJaap}
+              </span>
+              <span
+                className="text-lg sm:text-2xl font-bold font-mono tabular-nums leading-tight"
+                style={{ color: 'var(--accent-soft-text)' }}
+              >
+                {todayJaap}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleResetClick}
+                className="flex flex-col items-center justify-center gap-1 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl border transition-all active:scale-95 min-h-[56px] sm:min-h-[62px]"
                 style={{
                   backgroundColor: confirmReset ? '#dc2626' : 'var(--bg-surface)',
                   borderColor: confirmReset ? '#dc2626' : 'var(--border-strong)',
@@ -697,10 +742,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 title={t.resetLabel}
               >
                 <RotateCcw
-                  className="w-3.5 h-3.5 sm:w-5 sm:h-5"
+                  className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
                   style={confirmReset ? undefined : { color: 'var(--accent-primary)' }}
                 />
-                <span className="text-[9px] sm:text-[11px] font-semibold whitespace-nowrap leading-tight">
+                <span className="text-[10px] sm:text-[11.5px] font-semibold text-center leading-tight">
                   {confirmReset ? t.confirmResetLabel : t.resetLabel}
                 </span>
               </button>
@@ -708,7 +753,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <button
                 type="button"
                 onClick={onOpenHistory}
-                className="flex flex-col items-center justify-center gap-0.5 py-[4px] sm:py-2 px-1 sm:px-2 rounded-xl sm:rounded-2xl border transition-transform active:scale-95 min-h-[44px] sm:min-h-[56px]"
+                className="flex flex-col items-center justify-center gap-1 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl border transition-transform active:scale-95 min-h-[56px] sm:min-h-[62px]"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-strong)',
@@ -716,14 +761,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   boxShadow: 'var(--shadow-card)',
                 }}
               >
-                <History className="w-3.5 h-3.5 sm:w-5 sm:h-5" style={{ color: 'var(--accent-primary)' }} />
-                <span className="text-[9px] sm:text-[11px] font-semibold whitespace-nowrap leading-tight">{t.jaapHistoryLabel}</span>
+                <History className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                <span className="text-[10px] sm:text-[11.5px] font-semibold text-center leading-tight">{t.jaapHistoryLabel}</span>
               </button>
 
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="flex flex-col items-center justify-center gap-0.5 py-[4px] sm:py-2 px-1 sm:px-2 rounded-xl sm:rounded-2xl border transition-transform active:scale-95 min-h-[44px] sm:min-h-[56px]"
+                className="flex flex-col items-center justify-center gap-1 py-2 sm:py-2.5 px-1 sm:px-2 rounded-2xl border transition-transform active:scale-95 min-h-[56px] sm:min-h-[62px]"
                 style={{
                   backgroundColor: 'var(--accent-counter-bg)',
                   borderColor: 'var(--accent-counter-bg)',
@@ -731,14 +776,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   boxShadow: 'var(--shadow-card)',
                 }}
               >
-                <Settings className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
-                <span className="text-[9px] sm:text-[11px] font-semibold whitespace-nowrap leading-tight">{t.settingsThemeLabel}</span>
+                <Settings className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <span className="text-[10px] sm:text-[11.5px] font-semibold text-center leading-tight">{t.settingsThemeLabel}</span>
               </button>
             </div>
 
             {/* MANTRA VOICE & MODE CONTROL DECK */}
             <div
-              className="rounded-2xl sm:rounded-3xl border px-2 sm:px-3.5 py-[6px] sm:py-3 space-y-2 sm:space-y-2.5"
+              className="rounded-2xl sm:rounded-3xl border px-3 sm:px-4 py-3 sm:py-3.5 space-y-2.5 sm:space-y-3"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -747,13 +792,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             >
               {/* 3-Tab Mode Switcher: Manual / Automatic / Mic Jaap */}
               <div
-                className="grid grid-cols-3 gap-1 p-0.5 sm:p-1 rounded-lg sm:rounded-xl my-0 sm:my-[4px]"
+                className="grid grid-cols-3 gap-1.5 p-1 rounded-xl"
                 style={{ backgroundColor: 'var(--bg-surface-soft)' }}
               >
                 <button
                   type="button"
                   onClick={() => onChantModeChange('manual')}
-                  className="py-[4px] sm:py-2 px-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition-all min-h-[28px] sm:min-h-[40px] whitespace-nowrap"
+                  className="py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all min-h-[40px] sm:min-h-[44px] whitespace-nowrap"
                   style={
                     chantMode === 'manual'
                       ? { backgroundColor: 'var(--accent-primary)', color: '#ffffff' }
@@ -765,7 +810,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => onChantModeChange('auto')}
-                  className="py-[4px] sm:py-2 px-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition-all min-h-[28px] sm:min-h-[40px] whitespace-nowrap"
+                  className="py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all min-h-[40px] sm:min-h-[44px] whitespace-nowrap"
                   style={
                     chantMode === 'auto'
                       ? { backgroundColor: 'var(--accent-primary)', color: '#ffffff' }
@@ -777,7 +822,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => onChantModeChange('mic')}
-                  className="py-[4px] sm:py-2 px-1 rounded-md sm:rounded-lg text-[10px] sm:text-xs font-bold transition-all min-h-[28px] sm:min-h-[40px] whitespace-nowrap"
+                  className="py-2 px-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all min-h-[40px] sm:min-h-[44px] whitespace-nowrap"
                   style={
                     chantMode === 'mic'
                       ? { backgroundColor: 'var(--accent-primary)', color: '#ffffff' }
@@ -918,9 +963,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               )}
 
               {chantMode === 'manual' && (
-                <div className="space-y-1 sm:space-y-2.5 pt-0">
-                  <div className="flex items-center justify-between gap-2 min-h-[26px] sm:min-h-[32px]">
-                    <span className="text-[10px] sm:text-xs font-medium leading-tight" style={{ color: 'var(--text-secondary)' }}>
+                <div className="space-y-2 pt-0.5">
+                  <div className="flex items-center justify-between gap-2 min-h-[36px] sm:min-h-[40px]">
+                    <span className="text-xs sm:text-[13px] font-medium leading-snug" style={{ color: 'var(--text-secondary)' }}>
                       {t.speakOnTapToggle}
                     </span>
                     <button
@@ -980,7 +1025,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     </div>
                   )}
 
-                  <p className="text-[9.5px] sm:text-[11px] leading-tight sm:leading-relaxed truncate sm:whitespace-normal" style={{ color: 'var(--text-muted)' }}>
+                  <p className="text-[11px] leading-snug" style={{ color: 'var(--text-muted)' }}>
                     {settings.soundEnabled ? t.manualVoiceOnHint : t.manualSilentHint}
                   </p>
                 </div>
@@ -1065,19 +1110,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               )}
 
               {/* Expandable Volume & Speed Sliders */}
-              <div className="pt-1 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+              <div className="pt-2 pb-0.5 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
                 <button
                   type="button"
                   onClick={() => setShowAudioSliders((v) => !v)}
-                  className="w-full flex items-center justify-between text-xs font-semibold py-1"
+                  className="w-full flex items-center justify-between gap-2 text-xs sm:text-[13px] font-semibold py-1.5 min-h-[36px] whitespace-nowrap"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  <span className="flex items-center gap-1.5">
-                    <SlidersHorizontal className="w-3.5 h-3.5" />
-                    {t.voiceControlsLabel} ({Math.round(safeVoiceVolume * 100)}% ·{' '}
-                    {safeVoiceRate.toFixed(2)}x)
+                  <span className="flex items-center gap-1.5 min-w-0 truncate">
+                    <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                    <span className="truncate">
+                      {t.voiceControlsLabel} ({Math.round(safeVoiceVolume * 100)}% ·{' '}
+                      {safeVoiceRate.toFixed(2)}x)
+                    </span>
                   </span>
-                  <span>{showAudioSliders ? t.hideLabel : t.showLabel}</span>
+                  <span className="shrink-0">{showAudioSliders ? t.hideLabel : t.showLabel}</span>
                 </button>
 
                 {showAudioSliders && (
@@ -1121,48 +1168,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 )}
               </div>
             </div>
-          </div>
-
-          {/* RIGHT ZONE: Photorealistic Interactive Digital Mala */}
-          <div className="col-span-5 sm:col-span-5 lg:col-span-5 flex flex-col items-center justify-start pt-0.5 sm:pt-1 gap-1 sm:gap-1.5">
-            <button
-              type="button"
-              onClick={() => setMalaViewMode('circular')}
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg sm:rounded-xl border text-[10.5px] sm:text-[11px] font-bold transition-transform active:scale-95"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--accent-soft-text)',
-                boxShadow: 'var(--shadow-card)',
-              }}
-              title={isEn ? 'Switch to Circular 108-Bead Focus Mode' : 'गोलाकार 108-मनका फोकस व्यू खोलें'}
-            >
-              <CircleDot className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-              <span className="whitespace-nowrap">{isEn ? 'Ring View' : 'सर्कुलर रिंग'}</span>
-            </button>
-            <div className="w-[126px] h-[346px] sm:w-[196px] sm:h-[476px] overflow-hidden flex justify-center shrink-0">
-              <div className="origin-top scale-[0.69] sm:scale-[0.91] shrink-0">
-                <DigitalMala
-                  malaType={malaType}
-                  theme={settings.theme}
-                  count={currentCount}
-                  isSpeaking={isSpeaking || isManualMicListening || (isAutoPlaying && !isAutoPaused)}
-                  isDisabledByVoice={false}
-                  onBeadAdvance={() => {
-                    if (chantMode === 'auto') {
-                      if (!isAutoPlaying) {
-                        onAutoPlay();
-                      }
-                    } else {
-                      onManualBeadTap();
-                    }
-                  }}
-                  onOpenMalaSelector={onOpenMalaModal}
-                />
-              </div>
-            </div>
-          </div>
         </div>
+        </>
         )}
       </div>
     </div>

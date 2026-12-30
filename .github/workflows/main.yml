@@ -65,10 +65,65 @@ jobs:
           done
           STYLES="android/app/src/main/res/values/styles.xml"
           if [ -f "$STYLES" ]; then
-            sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n        <item name="android:fitsSystemWindows">true</item>\n    </style>|g' "$STYLES"
+            sed -i 's|</style>|    <item name="android:windowBackground">#3B0B0B</item>\n        <item name="android:windowLightStatusBar">true</item>\n    </style>|g' "$STYLES"
           fi
 
-      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 4
+      - name: Configure Android Edge-to-Edge Status Bar & Safe Area Insets
+        run: |
+          MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
+          if [ -n "$MAIN_ACT" ]; then
+            PKG=$(grep -m1 '^package ' "$MAIN_ACT" | tr -d '\r')
+            cat << JAVAEOF > "$MAIN_ACT"
+          $PKG
+
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  getWindow().getDecorView().setBackgroundColor(Color.WHITE);
+                  getWindow().setStatusBarColor(Color.WHITE);
+                  getWindow().setNavigationBarColor(Color.WHITE);
+
+                  WindowInsetsControllerCompat controller =
+                      WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  if (controller != null) {
+                      controller.setAppearanceLightStatusBars(true);
+                      controller.setAppearanceLightNavigationBars(true);
+                  }
+
+                  View content = findViewById(android.R.id.content);
+                  if (content != null) {
+                      content.setBackgroundColor(Color.WHITE);
+                      ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
+                          Insets insets = windowInsets.getInsets(
+                              WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                          );
+                          v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                      ViewCompat.requestApplyInsets(content);
+                  }
+              }
+          }
+          JAVAEOF
+            echo "Updated $MAIN_ACT with WindowInsetsCompat safe-area padding"
+          else
+            echo "WARNING: MainActivity.java not found"
+            exit 1
+          fi
+
+      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 5
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -92,11 +147,11 @@ jobs:
                   content = re.sub(r"(compileSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   content = re.sub(r"(targetSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   def set_vc(m):
-                      return f"{m.group(1)}{max(4, int(m.group(2)))}"
+                      return f"{m.group(1)}{max(5, int(m.group(2)))}"
                   content, count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", set_vc, content, count=1)
                   with open(gradle_path, "w") as f:
                       f.write(content)
-                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 4: {count > 0})")
+                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 5: {count > 0})")
           PYEOF
 
       - name: Add AdMob App ID & AD_ID Permission to AndroidManifest.xml
@@ -133,6 +188,19 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
+      - name: Build Signed Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: "shivshakti-key"
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/shivshakti-release.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
@@ -141,4 +209,5 @@ jobs:
           files: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk
 

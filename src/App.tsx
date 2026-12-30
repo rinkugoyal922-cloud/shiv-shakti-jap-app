@@ -2046,17 +2046,25 @@ export default function App() {
       onOpenLanguageModal={() => setLanguageModalOpen(true)}
     >
       <div
-        className="h-full w-full flex flex-col relative overflow-x-clip"
-        style={{ height: '100%', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+        className="w-full flex flex-col relative"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100dvh',
+          backgroundColor: 'var(--bg-canvas)',
+          color: 'var(--text-primary)',
+        }}
       >
         {/* Subtle Sacred Mandala Background */}
         <MandalaBackground />
 
         {/* Top Application Header Bar */}
         <header
-          className="relative shrink-0 z-30 border-b backdrop-blur-md"
+          className="sticky top-0 shrink-0 z-30 border-b backdrop-blur-md"
           style={{
-            backgroundColor: 'var(--nav-bg)',
+            flexShrink: 0,
+            paddingTop: 'var(--status-bar-safe-top, env(safe-area-inset-top, 0px))',
+            backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
         >
@@ -2156,14 +2164,12 @@ export default function App() {
 
         {/* Main Active Screen */}
         <main
-          className="flex-1 min-h-0 w-full overflow-y-auto overflow-x-clip"
+          className="flex-1 w-full"
           style={{
             flex: 1,
-            minHeight: 0,
             overflowY: 'auto',
-            overflowX: 'clip',
             WebkitOverflowScrolling: 'touch',
-            paddingBottom: '4px',
+            paddingBottom: '110px',
           }}
         >
           {activeTab === 'home' && (
@@ -2313,19 +2319,20 @@ export default function App() {
 
         {/* Bottom 3-Tab Navigation Bar */}
         <nav
-          className="relative shrink-0 z-30 border-t shadow-[0_-4px_18px_rgba(0,0,0,0.06)]"
+          className="relative w-full mt-4 shrink-0 z-30 border-t shadow-[0_-4px_18px_rgba(0,0,0,0.06)]"
           style={{
+            marginTop: '16px',
             paddingBottom: 'var(--nav-safe-bottom, env(safe-area-inset-bottom, 0px))',
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
           }}
           aria-label="Main Navigation"
         >
-          <div className="max-w-5xl mx-auto grid grid-cols-3 h-[48px] sm:h-[60px]">
+          <div className="max-w-5xl mx-auto grid grid-cols-3 h-[52px] py-1.5">
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[44px]"
+              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[40px]"
               style={{
                 color:
                   activeTab === 'home' || activeTab === 'history' || activeTab === 'settings'
@@ -2340,7 +2347,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('leaderboard')}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[44px]"
+              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[40px]"
               style={{
                 color:
                   activeTab === 'leaderboard'
@@ -2355,7 +2362,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setShareModalOpen(true)}
-              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[44px]"
+              className="flex flex-col items-center justify-center gap-0.5 transition-colors min-h-[40px]"
               style={{ color: '#22c55e' }}
             >
               <MessageCircle className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
