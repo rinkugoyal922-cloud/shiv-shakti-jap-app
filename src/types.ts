@@ -134,6 +134,7 @@ export interface AppState {
   selectedMantraId: string;
   selectedMala: MalaType;
   pinnedMalas?: MalaType[];
+  pinnedMantras?: string[];
   targetCount: number;
   currentCount: number;
   activeHistoryId: string | null;

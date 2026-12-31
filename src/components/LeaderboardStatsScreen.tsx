@@ -510,25 +510,29 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
         /* ==================== MY STATS VIEW ==================== */
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold font-serif" style={{ color: 'var(--text-primary)' }}>
+            <h2
+              className="text-2xl sm:text-[26px] font-black font-serif"
+              style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+            >
               {t.myPerformanceTitle}
             </h2>
             <button
               type="button"
               onClick={onOpenEditProfile}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-sm sm:text-[15px] font-extrabold"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
-                color: 'var(--text-primary)',
+                color: 'var(--mantra-text-color, #111111)',
+                fontWeight: 800,
               }}
               title={t.editProfileShort}
             >
-              <UserPen className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
+              <UserPen className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
               <span>
                 {state.profile.name || t.devoteeFallback} · {state.profile.city || t.indiaFallback}
               </span>
-              <span className="underline" style={{ color: 'var(--accent-soft-text)' }}>
+              <span className="underline font-black" style={{ color: 'var(--accent-soft-text)', fontWeight: 900 }}>
                 {t.editLabel}
               </span>
             </button>
@@ -554,49 +558,52 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
               <button
                 type="button"
                 onClick={handleDownloadBackup}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-transform active:scale-[0.98] min-h-[42px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl border text-[15px] font-black transition-transform active:scale-[0.98] min-h-[48px]"
                 style={{
                   backgroundColor: 'var(--accent-soft)',
                   borderColor: 'var(--accent-primary)',
-                  color: 'var(--accent-soft-text)',
+                  color: 'var(--mantra-title-color, #1a0d00)',
+                  fontWeight: 900,
                 }}
               >
-                <Download className="w-4 h-4 shrink-0" />
+                <Download className="w-4.5 h-4.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
                 <span>{isEn ? 'Download Backup' : 'डेटा बैकअप (Download)'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => restoreInputRef.current?.click()}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-transform active:scale-[0.98] min-h-[42px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl border text-[15px] font-black transition-transform active:scale-[0.98] min-h-[48px]"
                 style={{
                   backgroundColor: 'var(--bg-surface-soft)',
                   borderColor: 'var(--border-strong)',
-                  color: 'var(--text-primary)',
+                  color: 'var(--mantra-text-color, #111111)',
+                  fontWeight: 900,
                 }}
               >
-                <Upload className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                <Upload className="w-4.5 h-4.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
                 <span>{isEn ? 'Restore Backup' : 'बैकअप वापस लाएं (Restore)'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setResetModalOpen(true)}
-                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-transform active:scale-[0.98] min-h-[42px]"
+                className="flex items-center justify-center gap-1.5 px-3 py-3 rounded-xl border text-[15px] font-black transition-transform active:scale-[0.98] min-h-[48px]"
                 style={{
                   backgroundColor: 'var(--bg-surface-soft)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--mantra-text-color, #111111)',
+                  fontWeight: 900,
                 }}
               >
-                <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                <RotateCcw className="w-4.5 h-4.5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
                 <span>{isEn ? 'Reset Stats' : 'आंकड़े रीसेट'}</span>
               </button>
             </div>
 
             {backupFeedback && (
               <div
-                className="px-3 py-2 rounded-xl text-xs font-medium border flex items-center justify-between gap-2"
+                className="px-3 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-between gap-2"
                 style={{
                   backgroundColor:
                     backupFeedback.type === 'error'
@@ -607,7 +614,8 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                       ? 'rgba(220, 38, 38, 0.35)'
                       : 'var(--border-subtle)',
                   color:
-                    backupFeedback.type === 'error' ? '#dc2626' : 'var(--text-primary)',
+                    backupFeedback.type === 'error' ? '#dc2626' : 'var(--mantra-text-color, #111111)',
+                  fontWeight: 800,
                 }}
               >
                 <span>{backupFeedback.text}</span>
@@ -617,20 +625,20 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                   className="p-0.5 shrink-0 opacity-70 hover:opacity-100"
                   aria-label={t.closeLabel}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             )}
           </div>
 
-          {/* 2-Column (Mobile) / 3-Column (Desktop) Clean KPI Grid (No multi-colored clutter) */}
+          {/* 2-Column (Mobile) / 3-Column (Desktop) Clean KPI Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
             {[
               { label: t.kpiOverallRank, value: overallRankInfo, icon: <Trophy className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} /> },
               { label: t.kpiTodayRank, value: todayRankInfo, icon: <Crown className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} /> },
-              { label: t.kpiTotalMerit, value: String(state.totalMerit), icon: <MeritCoinIcon size={20} /> },
-              { label: t.kpiTotalMalas, value: String(state.totalMalas), icon: <span className="text-base font-serif font-bold" style={{ color: 'var(--accent-primary)' }}>108</span> },
-              { label: t.kpiTotalJaap, value: String(state.totalJaap), icon: <span className="text-lg font-serif font-bold" style={{ color: 'var(--accent-primary)' }}>ॐ</span> },
+              { label: t.kpiTotalMerit, value: String(state.totalMerit), icon: <MeritCoinIcon size={22} /> },
+              { label: t.kpiTotalMalas, value: String(state.totalMalas), icon: <span className="text-base font-serif font-black" style={{ color: 'var(--accent-primary)' }}>108</span> },
+              { label: t.kpiTotalJaap, value: String(state.totalJaap), icon: <span className="text-lg font-serif font-black" style={{ color: 'var(--accent-primary)' }}>ॐ</span> },
               { label: t.kpiTodayJaap, value: String(progress.today.jaap), icon: <Target className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} /> },
               { label: t.kpiCurrentStreak, value: `${currentStreak} ${t.daysUnit}`, icon: <Flame className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} /> },
               { label: t.kpiBestStreak, value: `${bestStreak} ${t.daysUnit}`, icon: <Trophy className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} /> },
@@ -638,7 +646,7 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
             ].map((kpi) => (
               <div
                 key={kpi.label}
-                className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 rounded-2xl border"
+                className="flex items-center gap-2.5 sm:gap-3 p-3.5 sm:p-4 rounded-2xl border"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -646,7 +654,7 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                 }}
               >
                 <div
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
                   style={{
                     backgroundColor: 'var(--bg-surface-soft)',
                     borderColor: 'var(--border-subtle)',
@@ -655,10 +663,16 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                   {kpi.icon}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] sm:text-xs font-medium leading-tight" style={{ color: 'var(--text-muted)' }}>
+                  <div
+                    className="text-[14px] sm:text-[15px] font-extrabold leading-snug"
+                    style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 800 }}
+                  >
                     {kpi.label}
                   </div>
-                  <div className="text-lg sm:text-xl font-bold font-mono tabular-nums mt-0.5 leading-tight" style={{ color: 'var(--text-primary)' }}>
+                  <div
+                    className="text-[26px] sm:text-[28px] font-black font-mono tabular-nums mt-0.5 leading-tight"
+                    style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                  >
                     {kpi.value}
                   </div>
                 </div>
@@ -666,7 +680,7 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
             ))}
           </div>
 
-          {/* This Week Card — Clean Neutral Styling (No red/yellow/green color strips) */}
+          {/* This Week Card — Bold, High-Contrast */}
           <div
             className="rounded-3xl border p-5 space-y-4"
             style={{
@@ -677,7 +691,12 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
           >
             <div className="flex items-center gap-2">
               <Calendar className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
-              <h3 className="text-lg font-bold">{t.thisWeekTitle}</h3>
+              <h3
+                className="text-xl sm:text-[22px] font-black"
+                style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+              >
+                {t.thisWeekTitle}
+              </h3>
             </div>
 
             <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
@@ -686,29 +705,37 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                 const hasJaap = day.jaap > 0;
                 return (
                   <div key={day.dateKey} className="flex flex-col items-center gap-1.5">
-                    <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                    <span
+                      className="text-[13px] sm:text-[15px] font-black"
+                      style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+                    >
                       {dayLabel}
                     </span>
                     <div
-                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center text-xs font-bold font-mono tabular-nums"
+                      className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl border-2 flex items-center justify-center text-[15px] font-black font-mono tabular-nums"
                       style={
                         hasJaap
                           ? {
                               backgroundColor: 'var(--accent-soft)',
                               borderColor: 'var(--accent-primary)',
                               color: 'var(--accent-soft-text)',
+                              fontWeight: 900,
                             }
                           : {
                               backgroundColor: 'var(--bg-surface-soft)',
-                              borderColor: 'var(--border-subtle)',
-                              color: 'var(--text-muted)',
+                              borderColor: 'var(--border-strong)',
+                              color: 'var(--mantra-text-color, #111111)',
+                              fontWeight: 900,
                             }
                       }
                       title={`${dayLabel}: ${day.jaap} ${t.jaapWord}`}
                     >
-                      {hasJaap ? <Check className="w-4 h-4 stroke-[2.5]" /> : <span>0</span>}
+                      {hasJaap ? <Check className="w-5 h-5 stroke-[3.5]" /> : <span>0</span>}
                     </div>
-                    <span className="text-[10px] font-mono tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                    <span
+                      className="text-[13px] sm:text-[15px] font-black font-mono tabular-nums"
+                      style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                    >
                       {day.jaap > 0 ? day.jaap : '0'}
                     </span>
                   </div>
@@ -717,11 +744,12 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
             </div>
 
             <div
-              className="rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium border"
+              className="rounded-2xl px-4 py-3.5 text-[15px] sm:text-base font-extrabold leading-relaxed border"
               style={{
                 backgroundColor: 'var(--bg-surface-soft)',
-                borderColor: 'var(--border-subtle)',
-                color: 'var(--text-secondary)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--mantra-text-color, #111111)',
+                fontWeight: 800,
               }}
             >
               {currentStreak > 0 ? t.streakActiveMsg(currentStreak) : t.streakEmptyMsg}
@@ -742,7 +770,10 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
               onClick={() => setCalendarOpen((v) => !v)}
               className="w-full flex items-center justify-between px-5 py-4 text-left min-h-[56px]"
             >
-              <span className="flex items-center gap-2.5 text-base font-bold">
+              <span
+                className="flex items-center gap-2.5 text-lg sm:text-xl font-black"
+                style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+              >
                 <Calendar className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
                 {t.activityCalendarTitle} ({t.months[calMonth]} {calYear})
               </span>
@@ -757,26 +788,27 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                     <button
                       type="button"
                       onClick={handlePrevMonth}
-                      className="w-9 h-9 rounded-xl border flex items-center justify-center"
+                      className="w-10 h-10 rounded-xl border flex items-center justify-center"
                       style={{
                         backgroundColor: 'var(--bg-surface-soft)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-primary)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--mantra-text-color, #111111)',
                       }}
                       aria-label="Previous Month"
                     >
-                      <ChevronLeft className="w-4 h-4" />
+                      <ChevronLeft className="w-5 h-5" />
                     </button>
 
                     <select
                       aria-label="Month"
                       value={calMonth}
                       onChange={(e) => setCalMonth(Number(e.target.value))}
-                      className="px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold min-h-[38px]"
+                      className="px-3 py-2 rounded-xl border text-[15px] sm:text-base font-black min-h-[42px]"
                       style={{
                         backgroundColor: 'var(--bg-surface-soft)',
                         borderColor: 'var(--border-strong)',
-                        color: 'var(--text-primary)',
+                        color: 'var(--mantra-text-color, #111111)',
+                        fontWeight: 900,
                       }}
                     >
                       {t.months.map((mName, idx) => (
@@ -790,11 +822,12 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                       aria-label="Year"
                       value={calYear}
                       onChange={(e) => setCalYear(Number(e.target.value))}
-                      className="px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-bold font-mono tabular-nums min-h-[38px]"
+                      className="px-3 py-2 rounded-xl border text-[15px] sm:text-base font-black font-mono tabular-nums min-h-[42px]"
                       style={{
                         backgroundColor: 'var(--bg-surface-soft)',
                         borderColor: 'var(--border-strong)',
-                        color: 'var(--text-primary)',
+                        color: 'var(--mantra-text-color, #111111)',
+                        fontWeight: 900,
                       }}
                     >
                       {yearOptions.map((y) => (
@@ -807,26 +840,27 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                     <button
                       type="button"
                       onClick={handleNextMonth}
-                      className="w-9 h-9 rounded-xl border flex items-center justify-center"
+                      className="w-10 h-10 rounded-xl border flex items-center justify-center"
                       style={{
                         backgroundColor: 'var(--bg-surface-soft)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-primary)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--mantra-text-color, #111111)',
                       }}
                       aria-label="Next Month"
                     >
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="w-5 h-5" />
                     </button>
                   </div>
 
                   <button
                     type="button"
                     onClick={handleJumpToday}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold border min-h-[36px]"
+                    className="px-4 py-2 rounded-xl text-[15px] font-black border min-h-[40px]"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       borderColor: 'var(--accent-primary)',
-                      color: 'var(--accent-soft-text)',
+                      color: 'var(--mantra-title-color, #1a0d00)',
+                      fontWeight: 900,
                     }}
                   >
                     {t.todayLabel}
@@ -835,8 +869,8 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
 
                 {/* Weekday Headers */}
                 <div
-                  className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold"
-                  style={{ color: 'var(--text-muted)' }}
+                  className="grid grid-cols-7 gap-1.5 text-center text-[13px] sm:text-[15px] font-black"
+                  style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
                 >
                   {t.weekdaysShort.map((d) => (
                     <div key={d}>{d}</div>
@@ -853,7 +887,7 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                         key={cell.key}
                         type="button"
                         onClick={() => setSelectedDateKey(cell.key!)}
-                        className="aspect-square rounded-xl flex flex-col items-center justify-center text-xs tabular-nums border-2 transition-transform active:scale-95"
+                        className="aspect-square rounded-xl flex flex-col items-center justify-center text-[15px] sm:text-[17px] font-black tabular-nums border-2 transition-transform active:scale-95"
                         style={{
                           backgroundColor:
                             (cell.jaap || 0) > 0
@@ -861,18 +895,19 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                               : cell.isToday
                                 ? 'var(--accent-soft)'
                                 : 'var(--bg-surface-soft)',
-                          color: (cell.jaap || 0) > 0 ? '#ffffff' : 'var(--text-primary)',
+                          color: (cell.jaap || 0) > 0 ? '#ffffff' : 'var(--mantra-text-color, #111111)',
                           borderColor: cell.isSelected
-                            ? 'var(--text-primary)'
+                            ? 'var(--mantra-title-color, #1a0d00)'
                             : cell.isToday
                               ? 'var(--accent-primary)'
                               : 'transparent',
+                          fontWeight: 900,
                         }}
                         title={`${formatFullDate(cell.key)}: ${cell.jaap || 0} ${t.jaapWord}`}
                       >
-                        <span className="font-bold leading-none">{cell.day}</span>
+                        <span className="font-black leading-none">{cell.day}</span>
                         {(cell.jaap || 0) > 0 && (
-                          <span className="text-[9px] opacity-95 mt-0.5 leading-none">{cell.jaap}</span>
+                          <span className="text-[11px] sm:text-xs font-black mt-0.5 leading-none">{cell.jaap}</span>
                         )}
                       </button>
                     )
@@ -881,18 +916,24 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
 
                 {/* Selected Date Record Detail Panel */}
                 <div
-                  className="rounded-2xl border p-3.5 space-y-2"
+                  className="rounded-2xl border p-4 space-y-2.5"
                   style={{
                     backgroundColor: 'var(--bg-surface-soft)',
                     borderColor: 'var(--border-strong)',
                   }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs sm:text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                    <span
+                      className="text-[15px] sm:text-base font-black"
+                      style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+                    >
                       {t.selectedDatePrefix} {formatFullDate(selectedDateKey)}
                     </span>
                     {selectedDateKey === todayKey && (
-                      <span className="text-[11px] font-bold" style={{ color: 'var(--accent-soft-text)' }}>
+                      <span
+                        className="text-sm font-black"
+                        style={{ color: 'var(--accent-soft-text)', fontWeight: 900 }}
+                      >
                         {t.todayLabel}
                       </span>
                     )}
@@ -900,33 +941,54 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
 
                   {selectedDayRecord.jaap > 0 || selectedDayRecord.merit > 0 ? (
                     <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                      <div className="rounded-xl p-2" style={{ backgroundColor: 'var(--bg-surface)' }}>
-                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-surface)' }}>
+                        <div
+                          className="text-[13px] sm:text-sm font-extrabold"
+                          style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 800 }}
+                        >
                           {t.jaapWord}
                         </div>
-                        <div className="text-base font-bold font-mono tabular-nums" style={{ color: 'var(--accent-soft-text)' }}>
+                        <div
+                          className="text-xl sm:text-2xl font-black font-mono tabular-nums"
+                          style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                        >
                           {selectedDayRecord.jaap}
                         </div>
                       </div>
-                      <div className="rounded-xl p-2" style={{ backgroundColor: 'var(--bg-surface)' }}>
-                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-surface)' }}>
+                        <div
+                          className="text-[13px] sm:text-sm font-extrabold"
+                          style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 800 }}
+                        >
                           {t.malaWord}
                         </div>
-                        <div className="text-base font-bold font-mono tabular-nums" style={{ color: 'var(--accent-soft-text)' }}>
+                        <div
+                          className="text-xl sm:text-2xl font-black font-mono tabular-nums"
+                          style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                        >
                           {selectedDayRecord.malas}
                         </div>
                       </div>
-                      <div className="rounded-xl p-2" style={{ backgroundColor: 'var(--bg-surface)' }}>
-                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-surface)' }}>
+                        <div
+                          className="text-[13px] sm:text-sm font-extrabold"
+                          style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 800 }}
+                        >
                           {t.meritWord}
                         </div>
-                        <div className="text-base font-bold font-mono tabular-nums" style={{ color: 'var(--accent-soft-text)' }}>
+                        <div
+                          className="text-xl sm:text-2xl font-black font-mono tabular-nums"
+                          style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                        >
                           {selectedDayRecord.merit}
                         </div>
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <p
+                      className="text-[15px] font-extrabold"
+                      style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 800 }}
+                    >
                       {t.noDateRecordMsg}
                     </p>
                   )}
@@ -940,8 +1002,8 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
             <button
               type="button"
               onClick={onOpenShareModal}
-              className="w-full py-4 px-5 rounded-full font-bold text-base text-white flex items-center justify-center gap-2 shadow-md transition-transform active:scale-[0.98] min-h-[54px]"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
+              className="w-full py-4 px-5 rounded-full font-black text-base text-white flex items-center justify-center gap-2 shadow-md transition-transform active:scale-[0.98] min-h-[54px]"
+              style={{ backgroundColor: 'var(--accent-primary)', fontWeight: 900 }}
             >
               <Share2 className="w-5 h-5" />
               <span>{t.shareCtaBtn}</span>
@@ -957,15 +1019,26 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
               boxShadow: 'var(--shadow-card)',
             }}
           >
-            <h3 className="text-lg font-bold mb-4">{t.recentProgressTitle}</h3>
+            <h3
+              className="text-xl sm:text-[22px] font-black mb-4"
+              style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+            >
+              {t.recentProgressTitle}
+            </h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-[15px] sm:text-base">
                 <thead>
-                  <tr className="border-b" style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}>
-                    <th className="text-left py-2 font-medium">{t.periodCol}</th>
-                    <th className="text-center py-2 font-medium">{t.malaWord}</th>
-                    <th className="text-center py-2 font-medium">{t.jaapWord}</th>
-                    <th className="text-right py-2 font-medium">{t.meritWord}</th>
+                  <tr
+                    className="border-b"
+                    style={{
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--mantra-title-color, #1a0d00)',
+                    }}
+                  >
+                    <th className="text-left py-2.5 font-black" style={{ fontWeight: 900 }}>{t.periodCol}</th>
+                    <th className="text-center py-2.5 font-black" style={{ fontWeight: 900 }}>{t.malaWord}</th>
+                    <th className="text-center py-2.5 font-black" style={{ fontWeight: 900 }}>{t.jaapWord}</th>
+                    <th className="text-right py-2.5 font-black" style={{ fontWeight: 900 }}>{t.meritWord}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
@@ -975,16 +1048,28 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
                     { label: t.thisMonthRow, data: progress.month },
                   ].map((row) => (
                     <tr key={row.label}>
-                      <td className="py-3 font-medium" style={{ color: 'var(--text-secondary)' }}>
+                      <td
+                        className="py-3 font-extrabold"
+                        style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 800 }}
+                      >
                         {row.label}
                       </td>
-                      <td className="py-3 text-center font-bold font-mono tabular-nums" style={{ color: 'var(--accent-soft-text)' }}>
+                      <td
+                        className="py-3 text-center font-black font-mono tabular-nums"
+                        style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                      >
                         {row.data.malas}
                       </td>
-                      <td className="py-3 text-center font-bold font-mono tabular-nums" style={{ color: 'var(--accent-soft-text)' }}>
+                      <td
+                        className="py-3 text-center font-black font-mono tabular-nums"
+                        style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                      >
                         {row.data.jaap}
                       </td>
-                      <td className="py-3 text-right font-bold font-mono tabular-nums" style={{ color: 'var(--accent-soft-text)' }}>
+                      <td
+                        className="py-3 text-right font-black font-mono tabular-nums"
+                        style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 900 }}
+                      >
                         {row.data.merit}
                       </td>
                     </tr>
@@ -1004,8 +1089,16 @@ export const LeaderboardStatsScreen: React.FC<LeaderboardStatsScreenProps> = ({
             }}
           >
             <Target className="w-8 h-8 mx-auto" style={{ color: 'var(--accent-primary)' }} />
-            <h4 className="text-lg font-bold font-serif">{t.keepGoingTitle}</h4>
-            <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <h4
+              className="text-xl sm:text-[22px] font-black font-serif"
+              style={{ color: 'var(--mantra-title-color, #1a0d00)', fontWeight: 900 }}
+            >
+              {t.keepGoingTitle}
+            </h4>
+            <p
+              className="text-[15px] sm:text-base font-extrabold"
+              style={{ color: 'var(--mantra-text-color, #111111)', fontWeight: 800 }}
+            >
               {t.keepGoingDesc}
             </p>
           </div>

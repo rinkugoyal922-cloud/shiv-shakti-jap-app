@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Mic, MicOff, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
+import { Check, Mic, MicOff, Pencil, Pin, Plus, Star, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { Mantra } from '../types';
 
@@ -65,24 +65,28 @@ function getNativeAudioBridge(): NativeAudioPermissionBridge | null {
 interface MantraModalProps {
   isOpen: boolean;
   mantras: Mantra[];
+  pinnedMantraIds?: string[];
   selectedMantraId: string;
   onSelect: (mantraId: string) => void;
   onAdd: (title: string, chantText: string) => void;
   onEdit: (id: string, title: string, chantText: string) => void;
   onDelete: (id: string) => void;
   onToggleFavourite: (id: string) => void;
+  onTogglePin: (id: string) => void;
   onClose: () => void;
 }
 
 export const MantraModal: React.FC<MantraModalProps> = ({
   isOpen,
   mantras,
+  pinnedMantraIds = [],
   selectedMantraId,
   onSelect,
   onAdd,
   onEdit,
   onDelete,
   onToggleFavourite,
+  onTogglePin,
   onClose,
 }) => {
   const { t, lang } = useLanguage();
@@ -319,8 +323,15 @@ export const MantraModal: React.FC<MantraModalProps> = ({
 
   if (!isOpen) return null;
 
+  const pinnedSet = new Set(pinnedMantraIds);
+  const pinnedOrdered = pinnedMantraIds
+    .map((pid) => mantras.find((m) => m.id === pid))
+    .filter((m): m is Mantra => Boolean(m));
+  const unpinnedMantras = mantras.filter((m) => !pinnedSet.has(m.id));
+  const sortedMantras = [...pinnedOrdered, ...unpinnedMantras];
+
   const filteredMantras =
-    filterTab === 'fav' ? mantras.filter((m) => m.isFavourite) : mantras;
+    filterTab === 'fav' ? sortedMantras.filter((m) => m.isFavourite) : sortedMantras;
 
   const openAddForm = () => {
     stopVoiceMic();
@@ -463,13 +474,18 @@ export const MantraModal: React.FC<MantraModalProps> = ({
               ) : (
                 filteredMantras.map((mantra) => {
                   const isSelected = mantra.id === selectedMantraId;
+                  const isPinned = pinnedSet.has(mantra.id);
                   const isLockedDefault = Boolean(mantra.isDefault || mantra.isLocked || !mantra.isCustom);
                   return (
                     <div
                       key={mantra.id}
                       className="flex items-center justify-between gap-2 px-5 py-3.5 transition-colors"
                       style={{
-                        backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
+                        backgroundColor: isSelected
+                          ? 'var(--accent-soft)'
+                          : isPinned
+                            ? 'rgba(230, 106, 44, 0.06)'
+                            : 'transparent',
                         borderColor: 'var(--border-subtle)',
                       }}
                     >
@@ -506,12 +522,30 @@ export const MantraModal: React.FC<MantraModalProps> = ({
                         )}
                       </button>
 
-                      {/* Action buttons: Favourite, Edit/Delete (custom mantras only), Selected Check */}
-                      <div className="flex items-center gap-1 shrink-0">
+                      {/* Action buttons: Pin, Favourite, Edit/Delete (custom mantras only), Selected Check */}
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onTogglePin(mantra.id)}
+                          className="w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-90"
+                          style={{
+                            backgroundColor: isPinned ? 'rgba(230, 106, 44, 0.16)' : 'transparent',
+                          }}
+                          title={isEn ? (isPinned ? 'Unpin Mantra' : 'Pin to Top') : isPinned ? 'पिन हटाएँ' : 'ऊपर पिन करें'}
+                          aria-label={isEn ? (isPinned ? 'Unpin Mantra' : 'Pin to Top') : isPinned ? 'पिन हटाएँ' : 'ऊपर पिन करें'}
+                          aria-pressed={isPinned}
+                        >
+                          <Pin
+                            className="w-4 h-4"
+                            fill={isPinned ? '#e66a2c' : 'none'}
+                            stroke={isPinned ? '#e66a2c' : 'var(--text-muted)'}
+                          />
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => onToggleFavourite(mantra.id)}
-                          className="w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-90"
+                          className="w-9 h-9 rounded-full flex items-center justify-center transition-transform active:scale-90"
                           title={t.favouritesTab}
                           aria-label={t.favouritesTab}
                         >

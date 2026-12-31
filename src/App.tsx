@@ -151,7 +151,7 @@ function loadSavedState(): AppState {
         isCustom: true,
       }));
 
-    // Merge all 46 built-in locked mantras, keeping user's saved Favourite status
+    // Merge all 61 built-in locked mantras, keeping user's saved Favourite status
     const lockedDefaults: Mantra[] = DEFAULT_MANTRAS.map((dm) => {
       const existing = savedById.get(dm.id);
       return {
@@ -200,6 +200,16 @@ function loadSavedState(): AppState {
     const safePinnedMalas: MalaType[] = Array.isArray(parsed.pinnedMalas)
       ? Array.from(new Set(parsed.pinnedMalas.filter(isValidMalaType)))
       : [];
+    const savedMantraIdSet = new Set(savedMantras.map((m) => m.id));
+    const safePinnedMantras: string[] = Array.isArray(parsed.pinnedMantras)
+      ? Array.from(
+          new Set(
+            parsed.pinnedMantras.filter(
+              (id): id is string => typeof id === 'string' && savedMantraIdSet.has(id)
+            )
+          )
+        )
+      : [];
     const safeTargetCount =
       typeof parsed.targetCount === 'number' && !Number.isNaN(parsed.targetCount) && parsed.targetCount >= 0
         ? Math.floor(parsed.targetCount)
@@ -224,6 +234,7 @@ function loadSavedState(): AppState {
       selectedMantraId,
       selectedMala: safeSelectedMala,
       pinnedMalas: safePinnedMalas,
+      pinnedMantras: safePinnedMantras,
       targetCount: safeTargetCount,
       ...(needsCleanStatsReset
         ? {
@@ -1835,6 +1846,7 @@ export default function App() {
       return {
         ...prev,
         mantras: nextMantras,
+        pinnedMantras: (prev.pinnedMantras || []).filter((pid) => pid !== id),
         selectedMantraId: nextSelected,
       };
     });
@@ -1847,6 +1859,21 @@ export default function App() {
         m.id === id ? { ...m, isFavourite: !m.isFavourite } : m
       ),
     }));
+  }, []);
+
+  const handleTogglePinMantra = useCallback((id: string) => {
+    triggerHaptic(stateRef.current.settings.vibrationEnabled, 12);
+    setState((prev) => {
+      const currentPinned = Array.isArray(prev.pinnedMantras) ? prev.pinnedMantras : [];
+      const isAlreadyPinned = currentPinned.includes(id);
+      const nextPinned = isAlreadyPinned
+        ? currentPinned.filter((pid) => pid !== id)
+        : [id, ...currentPinned];
+      return {
+        ...prev,
+        pinnedMantras: nextPinned,
+      };
+    });
   }, []);
 
   // History actions
@@ -1978,6 +2005,15 @@ export default function App() {
         const nextPinnedMalas: MalaType[] = Array.isArray(restored.pinnedMalas)
           ? Array.from(new Set(restored.pinnedMalas.filter(isValidMalaType)))
           : prev.pinnedMalas || [];
+        const nextPinnedMantras: string[] = Array.isArray(restored.pinnedMantras)
+          ? Array.from(
+              new Set(
+                restored.pinnedMantras.filter(
+                  (id): id is string => typeof id === 'string' && nextMantras.some((m) => m.id === id)
+                )
+              )
+            )
+          : prev.pinnedMantras || [];
 
         return {
           ...prev,
@@ -1989,6 +2025,7 @@ export default function App() {
           selectedMantraId: nextSelectedMantraId,
           selectedMala: nextMala,
           pinnedMalas: nextPinnedMalas,
+          pinnedMantras: nextPinnedMantras,
           targetCount:
             typeof restored.targetCount === 'number' && restored.targetCount >= 1
               ? Math.floor(restored.targetCount)
@@ -2466,12 +2503,14 @@ export default function App() {
         <MantraModal
           isOpen={mantraModalOpen}
           mantras={state.mantras}
+          pinnedMantraIds={state.pinnedMantras || []}
           selectedMantraId={state.selectedMantraId}
           onSelect={handleSelectMantra}
           onAdd={handleAddMantra}
           onEdit={handleEditMantra}
           onDelete={handleDeleteMantra}
           onToggleFavourite={handleToggleFavourite}
+          onTogglePin={handleTogglePinMantra}
           onClose={() => setMantraModalOpen(false)}
         />
 

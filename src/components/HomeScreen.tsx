@@ -200,26 +200,51 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     <div className="relative z-10 w-full">
       {/* Saffron / Theme Full-Width Mantra Banner with Listen & Edit */}
       <div
-        className="w-full px-3 sm:px-6 py-1 sm:py-2 border-b"
+        className="w-full px-3 sm:px-6 py-2.5 sm:py-3 border-b"
         style={{
+          height: 'auto',
           backgroundColor: 'var(--accent-banner)',
           color: 'var(--accent-banner-text)',
           borderColor: 'var(--border-subtle)',
         }}
       >
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-5xl mx-auto flex items-start justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onOpenMantraModal}
             className="flex-1 text-left min-w-0 group"
+            style={{
+              height: 'auto',
+              whiteSpace: 'normal',
+              wordWrap: 'break-word',
+              overflowWrap: 'break-word',
+            }}
             title={t.changeMantraTooltip}
           >
-            <h1 className="font-serif text-base sm:text-2xl md:text-[26px] font-bold leading-tight tracking-normal break-words">
+            <h1
+              className="font-serif text-xl sm:text-2xl font-extrabold leading-snug tracking-normal break-words"
+              style={{
+                fontWeight: 800,
+                whiteSpace: 'normal',
+                wordWrap: 'break-word',
+                overflowWrap: 'break-word',
+              }}
+            >
               {safeMantraTitle}
             </h1>
             {safeMantraChantText.replace(/[-\s]+/g, ' ').trim() !==
               safeMantraTitle.replace(/[-\s]+/g, ' ').trim() && (
-              <p className="text-[11px] sm:text-sm opacity-90 leading-tight mt-0.5 line-clamp-1 sm:line-clamp-none">
+              <p
+                className="text-[18px] sm:text-[19px] font-extrabold mt-1.5"
+                style={{
+                  fontWeight: 800,
+                  lineHeight: 1.7,
+                  whiteSpace: 'normal',
+                  wordWrap: 'break-word',
+                  overflowWrap: 'break-word',
+                  wordBreak: 'break-word',
+                }}
+              >
                 {safeMantraChantText}
               </p>
             )}
