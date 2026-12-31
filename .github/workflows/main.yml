@@ -231,7 +231,7 @@ jobs:
             exit 1
           fi
 
-      - name: Update Android SDK (min 24, compile/target 36) & Set versionCode to 8
+      - name: Update Android SDK (min 24, compile/target 36), versionCode to 5 & versionName to 1.1
         run: |
           python3 - << 'PYEOF'
           import os, re
@@ -255,11 +255,12 @@ jobs:
                   content = re.sub(r"(compileSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   content = re.sub(r"(targetSdk(?:Version)?\s*[=]?\s*)(\d+)", lambda m: f"{m.group(1)}{max(36, int(m.group(2)))}", content)
                   def set_vc(m):
-                      return f"{m.group(1)}{max(8, int(m.group(2)))}"
-                  content, count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", set_vc, content, count=1)
+                      return f"{m.group(1)}{max(5, int(m.group(2)))}"
+                  content, vc_count = re.subn(r"(versionCode\s*[=]?\s*)(\d+)", set_vc, content, count=1)
+                  content, vn_count = re.subn(r'(versionName\s*[=]?\s*)["\'][^"\']*["\']', r'\g<1>"1.1"', content, count=1)
                   with open(gradle_path, "w") as f:
                       f.write(content)
-                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode set to 8: {count > 0})")
+                  print(f"Updated {gradle_path} (compileSdk/targetSdk >= 36, versionCode=5: {vc_count > 0}, versionName=1.1: {vn_count > 0})")
           PYEOF
 
       - name: Add AdMob App ID, AD_ID & RECORD_AUDIO Permissions to AndroidManifest.xml

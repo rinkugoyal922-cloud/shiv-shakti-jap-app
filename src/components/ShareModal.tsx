@@ -27,14 +27,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
   if (!isOpen) return null;
 
-  const getPublicAppUrl = (): string => {
-    if (typeof window === 'undefined') return '';
-    const { origin, pathname } = window.location;
-    const cleanPath = pathname === '/' ? '' : pathname.replace(/\/+$/, '');
-    return `${origin}${cleanPath}`;
-  };
-
-  const shareUrl = getPublicAppUrl();
+  const shareUrl = 'https://play.google.com/store/apps/details?id=com.yogeshgoyal.shivshaktijap';
   const displayName = userName || t.devoteeFallback;
   const shareText =
     lang === 'en'
